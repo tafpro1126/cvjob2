@@ -180,26 +180,17 @@ export function Hero({ onOpenContact, onNavigate }: HeroProps) {
             </div>
           </div>
 
-          {/* Right: Compact Portrait Frame (photo1 placeholder) + Handwritten Signature */}
+          {/* Right: Compact Portrait Frame + Handwritten Signature */}
           <div className="lg:col-span-4 flex flex-col items-center justify-center">
             <div className="w-full max-w-[176px] mx-auto space-y-3">
-              <div className="aspect-[4/5] w-full rounded-[8px] bg-[var(--surface)] flex flex-col items-center justify-center text-center p-4 shadow-[var(--card-shadow)]">
-                <svg
-                  className="w-10 h-10 text-[var(--subtle)] mb-2"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={1.25}
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
-                  />
-                </svg>
-                <div className="text-[13px] font-medium text-[var(--ink)]">photo1</div>
-                <div className="text-[11px] text-[var(--muted)] mt-0.5">[PHOTO]</div>
+              <div className="aspect-square w-full rounded-full overflow-hidden bg-[var(--surface)] border border-[var(--hairline)] shadow-[var(--card-shadow)]">
+                <img
+                  src="/brand/marion-photo.png"
+                  alt={`Portrait de ${PERSONAL_INFO.name}`}
+                  width={130}
+                  height={158}
+                  className="w-full h-full object-cover object-top select-none"
+                />
               </div>
 
               <div className="flex items-center justify-between pt-0.5">
