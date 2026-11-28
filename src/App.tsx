@@ -18,7 +18,7 @@ import {
   saveCookiePreferences,
   saveThemePreference,
 } from './utils/storage.ts';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Mail, MapPin, Phone } from 'lucide-react';
 
 export type NavSection = 'home' | 'stage' | 'digital';
 
@@ -320,22 +320,42 @@ export default function App() {
               <div className="text-[12px] font-semibold uppercase tracking-wider text-[var(--ink)]">
                 Coordonnées directes
               </div>
-              <ul className="space-y-2.5 text-[14px]">
-                <li className="tnum">
-                  <a
-                    href={`https://wa.me/${PERSONAL_INFO.phone1Raw}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[var(--ink)] font-medium hover:text-[var(--accent)] transition-colors"
+              <ul className="space-y-3 text-[14px]">
+                <li className="tnum flex items-center gap-2.5">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="w-4 h-4 shrink-0 text-[#16A34A] dark:text-[#25D366]"
+                    aria-hidden="true"
                   >
-                    {PERSONAL_INFO.phone1}
-                  </a>
-                  <span className="text-[var(--subtle)]"> · WhatsApp / Tél</span>
+                    <path d="M12.031 2C6.508 2 2.028 6.479 2.028 12.002c0 1.763.46 3.484 1.335 5.002L2 22l5.118-1.341a9.96 9.96 0 0 0 4.913 1.29h.004c5.522 0 10.002-4.479 10.002-10.002C22.037 6.479 17.554 2 12.031 2zm5.825 14.212c-.244.688-1.425 1.318-1.969 1.399-.506.076-1.15.109-1.854-.115-.427-.136-.974-.318-1.674-.621-2.946-1.273-4.87-4.241-5.017-4.437-.147-.196-1.198-1.594-1.198-3.04s.758-2.156 1.028-2.45c.269-.294.588-.368.784-.368.196 0 .392.002.564.01.181.009.423-.069.662.505.244.588.833 2.033.906 2.18.074.147.123.319.025.515-.098.196-.147.319-.294.49-.147.171-.309.383-.441.514-.147.147-.3.307-.129.601.171.294.761 1.256 1.635 2.035 1.123 1.002 2.07 1.312 2.364 1.459.294.147.465.123.637-.074.172-.196.735-.857.931-1.151.196-.294.392-.245.662-.147.269.098 1.716.809 2.01.956.294.147.49.221.564.343.073.123.073.711-.171 1.399z" />
+                  </svg>
+                  <span>
+                    <a
+                      href={`https://wa.me/${PERSONAL_INFO.phone1Raw}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[var(--ink)] font-medium hover:text-[var(--accent)] transition-colors"
+                    >
+                      {PERSONAL_INFO.phone1}
+                    </a>
+                    <span className="text-[var(--subtle)]"> · WhatsApp</span>
+                  </span>
                 </li>
-                <li className="tnum text-[var(--muted)]">
-                  {PERSONAL_INFO.phone2} <span className="text-[var(--subtle)]">· Secondaire</span>
+                <li className="tnum flex items-center gap-2.5 text-[var(--muted)]">
+                  <Phone className="w-4 h-4 text-[var(--subtle)] shrink-0" aria-hidden="true" />
+                  <span>
+                    <a
+                      href={`tel:${PERSONAL_INFO.phone2.replace(/\s+/g, '')}`}
+                      className="hover:text-[var(--ink)] transition-colors"
+                    >
+                      {PERSONAL_INFO.phone2}
+                    </a>
+                    <span className="text-[var(--subtle)]"> · Secondaire</span>
+                  </span>
                 </li>
-                <li>
+                <li className="flex items-center gap-2.5">
+                  <Mail className="w-4 h-4 text-[var(--subtle)] shrink-0" aria-hidden="true" />
                   <a
                     href={`mailto:${PERSONAL_INFO.email}`}
                     className="hover:text-[var(--ink)] transition-colors break-all"
@@ -343,8 +363,9 @@ export default function App() {
                     {PERSONAL_INFO.email}
                   </a>
                 </li>
-                <li className="text-[var(--subtle)]">
-                  {PERSONAL_INFO.location}, République du Congo
+                <li className="flex items-center gap-2.5 text-[var(--subtle)]">
+                  <MapPin className="w-4 h-4 text-[var(--subtle)] shrink-0" aria-hidden="true" />
+                  <span>{PERSONAL_INFO.location}, République du Congo</span>
                 </li>
               </ul>
             </div>

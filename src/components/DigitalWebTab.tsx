@@ -205,7 +205,7 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
 
             <div className="lg:col-span-8 space-y-5 text-[16px] sm:text-[17px] text-[var(--muted)] leading-[1.65]">
               <p>
-                Depuis 2023 [période exacte À CONFIRMER], je me forme en autonomie aux outils numériques. Je suis à l’aise au quotidien avec Word, Excel, PowerPoint et Canva pour produire des documents propres et lisibles.
+                Depuis Juillet 2023, je me forme en autonomie aux outils numériques. Je suis à l’aise au quotidien avec Word, Excel, PowerPoint et Canva pour produire des documents propres et lisibles.
               </p>
               <p>
                 J’apprends aussi les bases de l’automatisation (n8n, Zapier, API), de la publicité en ligne (Facebook Ads et TikTok Ads — avec une première campagne Facebook réalisée sans résultats concluants) et de la création web avec l’aide de l’IA. Ce sont des outils complémentaires à mon objectif principal : un stage en gestion d’entreprise à {PERSONAL_INFO.location}.

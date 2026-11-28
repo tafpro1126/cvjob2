@@ -13,7 +13,7 @@ interface HeroProps {
 const CREDENTIAL_CAROUSEL = [
   'Participation aux DAS 1 & 2 (cabinet comptable)',
   'Masterclass Recouvrement · 4 h (Mai 2026)',
-  'Permis B (en cours) [À CONFIRMER]',
+  'Permis B (en cours)',
   'Titulaire LPAE · ESGAE Brazzaville',
 ];
 

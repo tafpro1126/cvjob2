@@ -62,7 +62,9 @@ test('PERSONAL_INFO matches authorized coordinates and neutral Permis B status',
   assert.equal(PERSONAL_INFO.phone1Raw, '242061133815');
   assert.equal(PERSONAL_INFO.phone2, '+242 06 406 50 70');
   assert.equal(PERSONAL_INFO.location, 'Brazzaville');
-  assert.equal(PERSONAL_INFO.driverLicense, 'Permis B (en cours) [À CONFIRMER]');
+  assert.equal(PERSONAL_INFO.driverLicense, 'Permis B (en cours)');
+  assert.equal(PERSONAL_INFO.availability, 'À partir du 1er décembre 2026');
+  assert.equal(PERSONAL_INFO.cvDownloadUrl, '/assets/aistudio/mycv2_71525c03.pdf');
   assert.equal(PERSONAL_INFO.legalEditorName, 'Valry Moun');
   assert.equal(PERSONAL_INFO.legalEditorEmail, 'valryboulot371@gmail.com');
 });

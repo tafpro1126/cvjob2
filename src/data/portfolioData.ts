@@ -16,9 +16,9 @@ export const PERSONAL_INFO = {
   legalEditorEmail: 'valryboulot371@gmail.com',
   publicationDirector: 'Marion Moun',
   hostInfo: 'Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis · +1 (650) 319-8930 · cloudflare.com',
-  driverLicense: 'Permis B (en cours) [À CONFIRMER]',
-  availability: 'À partir du 1er décembre 2026 [À CONFIRMER]',
-  cvDownloadUrl: '/assets/aistudio/Capture_d__cran_2026-11-10_223928_d3219857.png',
+  driverLicense: 'Permis B (en cours)',
+  availability: 'À partir du 1er décembre 2026',
+  cvDownloadUrl: '/assets/aistudio/mycv2_71525c03.pdf',
   siteDomainPlaceholder: 'https://[DOMAINE_A_COMPLETER]',
   linkedInUrl: 'https://linkedin.com/in/[PROFIL_LINKEDIN_A_COMPLETER]',
   languages: 'Français (langue de travail), Anglais (intermédiaire, formation BYU-Pathway)',
@@ -70,7 +70,7 @@ export const TIMELINE_DATA: TimelineEvent[] = [
   },
   {
     id: 'projet-das',
-    period: '2025 – 2026 [Dates exactes À CONFIRMER]',
+    period: 'Février 2025',
     title: 'Participation au montage des DAS 1 & 2',
     organization: 'Un cabinet d’expertise comptable',
     location: 'Brazzaville',
@@ -98,7 +98,7 @@ export const TIMELINE_DATA: TimelineEvent[] = [
   },
   {
     id: 'autoformation-numerique',
-    period: 'Depuis 2023',
+    period: 'Depuis Juillet 2023',
     title: 'Auto-formation web, outils numériques et IA',
     organization: 'Apprentissage en autonomie',
     location: 'Brazzaville',
@@ -215,7 +215,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   {
     id: 'numerique',
     title: 'Outils numériques (là où je suis le plus à l’aise)',
-    description: 'Outils pratiqués en auto-formation depuis 2023 pour gagner du temps sur les tâches courantes.',
+    description: 'Outils pratiqués en auto-formation depuis juillet 2023 pour gagner du temps sur les tâches courantes.',
     skills: [
       {
         name: 'Word, Excel, PowerPoint, Canva',

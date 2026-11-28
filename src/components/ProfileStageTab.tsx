@@ -258,7 +258,7 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
         <Reveal>
           <div className="space-y-2 mb-8">
             <div className="text-[13px] font-medium text-[var(--accent)]">
-              Projection honnête
+              Projection
             </div>
             <h2 className="text-[28px] sm:text-[34px] font-light text-[var(--ink)] tracking-[-0.02em] leading-[1.15]">
               Aujourd’hui → Ce que je viens apprendre en stage
