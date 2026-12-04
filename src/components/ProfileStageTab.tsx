@@ -177,7 +177,7 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
                   <span className="w-2 h-2 rounded-full border border-[var(--subtle)]/50" />
                   <span className="w-2 h-2 rounded-full border border-[var(--subtle)]/50" />
                 </span>
-                <span><strong className="font-medium text-[var(--ink)]">Notions</strong> (vu en formation)</span>
+                <span><strong className="font-medium text-[var(--ink)]">Notions</strong> (appris, jamais fait)</span>
               </span>
               <span className="inline-flex items-center gap-2">
                 <span className="inline-flex gap-1" aria-hidden="true">
@@ -185,7 +185,7 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
                   <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                   <span className="w-2 h-2 rounded-full border border-[var(--subtle)]/50" />
                 </span>
-                <span><strong className="font-medium text-[var(--ink)]">Bases</strong> (pratiqué avec aide)</span>
+                <span><strong className="font-medium text-[var(--ink)]">Bases</strong> (connu un peu, pratiqué sur de petits exercices ou avec de l’aide)</span>
               </span>
               <span className="inline-flex items-center gap-2">
                 <span className="inline-flex gap-1" aria-hidden="true">
@@ -193,7 +193,7 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
                   <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                   <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                 </span>
-                <span><strong className="font-medium text-[var(--ink)]">À l’aise</strong> (utilisé seul)</span>
+                <span><strong className="font-medium text-[var(--ink)]">À l’aise</strong> (fait seule, sans aide)</span>
               </span>
             </div>
           </div>
