@@ -1,26 +1,44 @@
 import { useEffect, useRef, useState } from 'react';
 import { PERSONAL_INFO } from '../data/portfolioData.ts';
-import { Check, ChevronRight, Copy, Mail, MapPin, MessageCircle, Phone, X } from 'lucide-react';
+import { ActiveTab } from '../types.ts';
+import {
+  buildContactMessage,
+  buildQuickContactLinks,
+  ContactChannel,
+  getOriginLabel,
+  getTopicsForOrigin,
+} from '../utils/contactMessages.ts';
+import { Check, ChevronRight, Copy, Mail, MessageCircle, Phone, Send, X } from 'lucide-react';
 
 interface ContactModalProps {
   isOpen: boolean;
+  origin: ActiveTab;
+  initialProjectTitle?: string;
   onClose: () => void;
 }
 
-const CONTACT_TOPICS = [
-  'Proposer un entretien (stage 3 à 6 mois)',
-  'Un petit besoin numérique (bureautique, n8n/Zapier, web + IA)',
-  'Prise de contact générale',
-];
+export function ContactModal({ isOpen, origin, initialProjectTitle, onClose }: ContactModalProps) {
+  const topics = getTopicsForOrigin(origin);
+  const originLabel = getOriginLabel(origin);
 
-export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   const [copied, setCopied] = useState(false);
   const [senderName, setSenderName] = useState('');
   const [senderContact, setSenderContact] = useState('');
-  const [topic, setTopic] = useState(CONTACT_TOPICS[0]);
+  const [topic, setTopic] = useState<string>(topics[0]);
   const [message, setMessage] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState('');
+  const [sendSuccess, setSendSuccess] = useState('');
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const nextTopics = getTopicsForOrigin(origin);
+    setTopic(origin === 'digital' && initialProjectTitle ? nextTopics[1] : nextTopics[0]);
+    setSendError('');
+    setSendSuccess('');
+  }, [isOpen, origin, initialProjectTitle]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -79,9 +97,76 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
     }
   };
 
-  const composedMessage = `Bonjour Marion,\n\nObjet : ${topic}\nNom : ${senderName.trim() || 'Non précisé'}\nContact : ${senderContact.trim() || 'Non précisé'}\n\n${message.trim() || 'Nous souhaitons échanger avec vous prochainement.'}`;
-  const whatsappHref = `https://wa.me/${PERSONAL_INFO.phone1Raw}?text=${encodeURIComponent(composedMessage)}`;
-  const mailtoHref = `mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(composedMessage)}`;
+  const quickLinks = buildQuickContactLinks(origin, initialProjectTitle);
+  const builtMessage = buildContactMessage({
+    origin,
+    senderName,
+    senderContact,
+    topic,
+    projectTitle: origin === 'digital' ? initialProjectTitle : undefined,
+    message,
+  });
+
+  const recordChannelDispatch = (channel: ContactChannel) => {
+    setSendError('');
+    fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        origin,
+        channel,
+        senderName,
+        senderContact,
+        topic,
+        projectTitle: origin === 'digital' ? initialProjectTitle : undefined,
+        message,
+      }),
+    }).catch(() => {
+      // Ne bloque jamais l’ouverture de WhatsApp ou du client e-mail
+    });
+  };
+
+  const handleDirectSubmit = async () => {
+    if (!senderName.trim() || !senderContact.trim()) {
+      setSendError('Merci d’indiquer votre nom et un moyen de vous répondre (téléphone, WhatsApp ou e-mail).');
+      setSendSuccess('');
+      return;
+    }
+
+    setIsSending(true);
+    setSendError('');
+    setSendSuccess('');
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          origin,
+          channel: 'direct',
+          requireContact: true,
+          senderName,
+          senderContact,
+          topic,
+          projectTitle: origin === 'digital' ? initialProjectTitle : undefined,
+          message,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setSendError(data?.error || 'Impossible d’enregistrer votre demande pour le moment.');
+        return;
+      }
+      setSendSuccess(
+        `Votre demande (${originLabel}) a bien été transmise et enregistrée (réf. ${data.id}). Vous pouvez aussi ouvrir WhatsApp ou votre messagerie ci-dessous.`
+      );
+    } catch {
+      setSendError('Connexion au serveur indisponible. Vous pouvez envoyer directement via WhatsApp ou e-mail.');
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   return (
     <div
@@ -98,7 +183,11 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
       >
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--hairline)]">
           <div>
-            <h2 id="contact-modal-title" className="text-[22px] font-medium text-[var(--ink)]">
+            <div className="text-[12px] font-medium text-[var(--accent)]">
+              Origine : {originLabel}
+              {origin === 'digital' && initialProjectTitle ? ` · ${initialProjectTitle}` : ''}
+            </div>
+            <h2 id="contact-modal-title" className="text-[22px] font-medium text-[var(--ink)] mt-0.5">
               Me contacter
             </h2>
             <p className="text-[14px] text-[var(--muted)] mt-1">
@@ -118,9 +207,10 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
         {/* Direct coordinates */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[14px] pb-6 border-b border-[var(--hairline)]">
           <a
-            href={`https://wa.me/${PERSONAL_INFO.phone1Raw}`}
+            href={quickLinks.whatsappUrl}
             target="_blank"
             rel="noreferrer"
+            onClick={() => recordChannelDispatch('whatsapp')}
             className="p-3.5 rounded-[6px] bg-[var(--surface)] hover:bg-[var(--accent-subtle)] transition-colors flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-3">
@@ -134,7 +224,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
           </a>
 
           <a
-            href={`tel:${PERSONAL_INFO.phone1}`}
+            href={`tel:${PERSONAL_INFO.phone1.replace(/\s+/g, '')}`}
             className="p-3.5 rounded-[6px] bg-[var(--surface)] hover:bg-[var(--accent-subtle)] transition-colors flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-3">
@@ -150,7 +240,8 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
           </a>
 
           <a
-            href={`mailto:${PERSONAL_INFO.email}`}
+            href={quickLinks.mailtoUrl}
+            onClick={() => recordChannelDispatch('email')}
             className="p-3.5 rounded-[6px] bg-[var(--surface)] hover:bg-[var(--accent-subtle)] transition-colors flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -187,7 +278,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
         {/* Message composer */}
         <div className="space-y-4">
           <div className="text-[15px] font-medium text-[var(--ink)]">
-            Préparer un message rapide
+            Préparer un message de relance ({originLabel})
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -199,7 +290,10 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 id="contact-name"
                 type="text"
                 value={senderName}
-                onChange={(e) => setSenderName(e.target.value)}
+                onChange={(e) => {
+                  setSenderName(e.target.value);
+                  if (sendError) setSendError('');
+                }}
                 placeholder="Nom et prénom"
                 className="w-full h-[44px] px-3.5 rounded-[6px] bg-[var(--surface)] border border-[var(--hairline)] text-[14px] text-[var(--ink)] placeholder:text-[var(--subtle)]"
               />
@@ -213,7 +307,10 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 id="contact-reply"
                 type="text"
                 value={senderContact}
-                onChange={(e) => setSenderContact(e.target.value)}
+                onChange={(e) => {
+                  setSenderContact(e.target.value);
+                  if (sendError) setSendError('');
+                }}
                 placeholder="Pour vous répondre"
                 className="w-full h-[44px] px-3.5 rounded-[6px] bg-[var(--surface)] border border-[var(--hairline)] text-[14px] text-[var(--ink)] placeholder:text-[var(--subtle)]"
               />
@@ -222,7 +319,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
             <div className="sm:col-span-2 space-y-2">
               <div className="text-[13px] font-medium text-[var(--ink)]">Objet de votre message</div>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Objet du message">
-                {CONTACT_TOPICS.map((item) => {
+                {topics.map((item) => {
                   const selected = topic === item;
                   return (
                     <button
@@ -251,33 +348,56 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 rows={3}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Disponibilités pour un entretien ou précisions sur votre besoin..."
+                placeholder={
+                  origin === 'digital'
+                    ? 'Précisez votre besoin numérique ou le projet à discuter...'
+                    : 'Disponibilités pour un entretien de stage ou précisions sur le poste...'
+                }
                 className="w-full p-3.5 rounded-[6px] bg-[var(--surface)] border border-[var(--hairline)] text-[14px] text-[var(--ink)] placeholder:text-[var(--subtle)] resize-y"
               />
             </div>
           </div>
+
+          {sendError && (
+            <p role="alert" className="text-[13px] font-medium text-red-600 dark:text-red-400">
+              {sendError}
+            </p>
+          )}
+
+          {sendSuccess && (
+            <p role="status" className="text-[13px] font-medium text-emerald-700 dark:text-emerald-400">
+              {sendSuccess}
+            </p>
+          )}
         </div>
 
-        <div className="pt-4 border-t border-[var(--hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-[13px] text-[var(--subtle)]">
-            <MapPin className="w-3.5 h-3.5 shrink-0" />
-            <span className="whitespace-nowrap">{PERSONAL_INFO.location}</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <a href={mailtoHref} className="btn-secondary">
-              Envoyer par e-mail
-            </a>
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-primary group"
-            >
-              <span>Envoyer sur WhatsApp</span>
-              <ChevronRight className="w-4 h-4 chevron-slide" aria-hidden="true" />
-            </a>
-          </div>
+        <div className="pt-4 border-t border-[var(--hairline)] flex flex-wrap items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onClick={handleDirectSubmit}
+            disabled={isSending}
+            className="btn-secondary !h-[42px] !px-4 !text-[14px] gap-1.5"
+          >
+            <Send className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{isSending ? 'Envoi...' : 'Envoyer ici'}</span>
+          </button>
+          <a
+            href={builtMessage.mailtoUrl}
+            onClick={() => recordChannelDispatch('email')}
+            className="btn-secondary !h-[42px] !px-4 !text-[14px]"
+          >
+            Envoyer par e-mail
+          </a>
+          <a
+            href={builtMessage.whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => recordChannelDispatch('whatsapp')}
+            className="btn-primary !h-[42px] !px-4 !text-[14px] group"
+          >
+            <span>Envoyer sur WhatsApp</span>
+            <ChevronRight className="w-4 h-4 chevron-slide" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </div>

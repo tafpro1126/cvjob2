@@ -19,6 +19,7 @@ import {
   saveThemePreference,
 } from './utils/storage.ts';
 import { ChevronRight, Mail, MapPin, Phone } from 'lucide-react';
+import { buildQuickContactLinks } from './utils/contactMessages.ts';
 
 export type NavSection = 'home' | 'stage' | 'digital';
 
@@ -29,6 +30,8 @@ export default function App() {
 
   // Modals & Consent states
   const [isContactOpen, setIsContactOpen] = useState<boolean>(false);
+  const [contactOrigin, setContactOrigin] = useState<ActiveTab>('stage');
+  const [contactProjectTitle, setContactProjectTitle] = useState<string | undefined>(undefined);
   const [cookiePrefs, setCookiePrefs] = useState<CookiePreferences | null>(null);
   const [showCookieBanner, setShowCookieBanner] = useState<boolean>(false);
   const [isCookieModalOpen, setIsCookieModalOpen] = useState<boolean>(false);
@@ -62,8 +65,18 @@ export default function App() {
       setActiveTab(resolvedTab);
 
       const cleanHash = window.location.hash.replace('#', '').toLowerCase();
+      const staleDigitalHashes = ['digital', 'projets', 'services', 'devis'];
+
       if (resolvedTab === 'digital') {
         setActiveNav('digital');
+      } else if (staleDigitalHashes.includes(cleanHash)) {
+        // Nettoie tout ancien hash Digital Web pour garantir l’arrivée sur Home + Profil & Stage
+        setActiveNav('home');
+        try {
+          window.history.replaceState(null, '', '#home');
+        } catch {
+          // Ignore history restriction
+        }
       } else if (cleanHash && !legalDoc && cleanHash !== 'home' && cleanHash !== 'stage') {
         setActiveNav('stage');
       } else if (cleanHash === 'stage') {
@@ -72,7 +85,13 @@ export default function App() {
         setActiveNav('home');
       }
 
-      if (cleanHash && !legalDoc && cleanHash !== 'home' && cleanHash !== 'stage' && cleanHash !== 'digital') {
+      if (
+        cleanHash &&
+        !legalDoc &&
+        cleanHash !== 'home' &&
+        cleanHash !== 'stage' &&
+        !staleDigitalHashes.includes(cleanHash)
+      ) {
         window.setTimeout(() => {
           const el = document.getElementById(cleanHash);
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -139,11 +158,16 @@ export default function App() {
     }
 
     setActiveNav(tab);
-    const targetHash = sectionId ? `#${sectionId}` : `#${tab}`;
     try {
-      window.history.replaceState(null, '', targetHash);
+      if (tab === 'stage') {
+        const targetHash = sectionId ? `#${sectionId}` : '#stage';
+        window.history.replaceState(null, '', targetHash);
+      } else {
+        // Ne pas figer #digital ou #projets dans l’URL afin de toujours revenir sur Home + Profil & Stage
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
     } catch {
-      window.location.hash = targetHash;
+      // Ignore history restriction
     }
 
     window.setTimeout(() => {
@@ -185,10 +209,19 @@ export default function App() {
     }
   };
 
+  const openContactModal = (origin?: ActiveTab, projectTitle?: string) => {
+    setContactOrigin(origin ?? activeTab);
+    setContactProjectTitle(projectTitle);
+    setIsContactOpen(true);
+  };
+
+  const footerQuickLinks = buildQuickContactLinks(activeTab);
+
   const closeLegalDoc = () => {
     setActiveLegalDoc(null);
     try {
-      window.history.replaceState(null, '', `#${activeNav === 'home' ? 'home' : activeTab}`);
+      const safeHash = activeNav === 'home' || activeTab === 'digital' ? '#home' : '#stage';
+      window.history.replaceState(null, '', safeHash);
     } catch {
       // Ignore history restriction
     }
@@ -201,7 +234,7 @@ export default function App() {
       <Header
         activeNav={activeNav}
         onNavigate={handleNavigate}
-        onOpenContact={() => setIsContactOpen(true)}
+        onOpenContact={() => openContactModal(activeTab)}
         isDark={isDark}
         onToggleTheme={toggleDarkMode}
       />
@@ -209,18 +242,20 @@ export default function App() {
       {/* Main Content */}
       <main className="flex-1">
         <Hero
-          onOpenContact={() => setIsContactOpen(true)}
+          onOpenContact={() => openContactModal('stage')}
           onNavigate={handleNavigate}
         />
 
         <div id="tab-content-area" className="scroll-mt-20 border-t border-[var(--hairline)]">
           {activeTab === 'stage' ? (
             <div id="stage">
-              <ProfileStageTab onOpenContact={() => setIsContactOpen(true)} />
+              <ProfileStageTab onOpenContact={() => openContactModal('stage')} />
             </div>
           ) : (
             <div id="digital">
-              <DigitalWebTab onOpenContact={() => setIsContactOpen(true)} />
+              <DigitalWebTab
+                onOpenContact={(projectTitle) => openContactModal('digital', projectTitle)}
+              />
             </div>
           )}
         </div>
@@ -255,7 +290,7 @@ export default function App() {
               <div className="pt-1 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsContactOpen(true)}
+                  onClick={() => openContactModal(activeTab)}
                   className="btn-primary !h-[40px] !px-4 !text-[13px] group"
                 >
                   <span>Me contacter</span>
@@ -332,7 +367,7 @@ export default function App() {
                   </svg>
                   <span>
                     <a
-                      href={`https://wa.me/${PERSONAL_INFO.phone1Raw}`}
+                      href={footerQuickLinks.whatsappUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="text-[var(--ink)] font-medium hover:text-[var(--accent)] transition-colors"
@@ -357,7 +392,7 @@ export default function App() {
                 <li className="flex items-center gap-2.5">
                   <Mail className="w-4 h-4 text-[var(--subtle)] shrink-0" aria-hidden="true" />
                   <a
-                    href={`mailto:${PERSONAL_INFO.email}`}
+                    href={footerQuickLinks.mailtoUrl}
                     className="hover:text-[var(--ink)] transition-colors break-all"
                   >
                     {PERSONAL_INFO.email}
@@ -455,6 +490,8 @@ export default function App() {
       {/* Contact Modal */}
       <ContactModal
         isOpen={isContactOpen}
+        origin={contactOrigin}
+        initialProjectTitle={contactProjectTitle}
         onClose={() => setIsContactOpen(false)}
       />
 

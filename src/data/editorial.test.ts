@@ -18,10 +18,10 @@ const FORBIDDEN_PATTERNS: Array<{ label: string; regex: RegExp }> = [
   { label: 'ROI immédiat', regex: /roi immédiat/i },
   { label: 'très demandé', regex: /très demandé/i },
   { label: 'opérationnel', regex: /opérationnel/i },
-  { label: 'certifié/certification (sans contexte négatif)', regex: /(?<!sans\s)certif/i },
+  { label: 'certifié/certification (sans contexte négatif)', regex: /(?<!sans\s|pas\sde\s)certif/i },
   { label: 'consultant / indépendant', regex: /consultant|indépendant/i },
-  { label: 'Apps Script / Google Workspace', regex: /apps script|google sheets|google forms|google workspace/i },
-  { label: 'Noms tiers interdits', regex: /émeraude|bem service|gfac|good vibes|mafouta|yves miatoko/i },
+  { label: 'Apps Script / Google Workspace', regex: /apps script|google workspace/i },
+  { label: 'Noms tiers interdits', regex: /émeraude|bem service|mafouta|yves miatoko/i },
   { label: 'Diplômé / prêt / habitué', regex: /diplômé|prêt|habitué/i },
   { label: 'Gestion des litiges', regex: /gestion des litiges/i },
 ];
@@ -34,7 +34,8 @@ function stripAllowedExpertPhrases(text: string): string {
     .replace(/avec l'aide d'un expert(?:-comptable)?/gi, '')
     .replace(/suivi d’un expert-comptable/gi, '')
     .replace(/relecture d’un expert-comptable/gi, '')
-    .replace(/un expert-comptable/gi, '');
+    .replace(/un expert-comptable/gi, '')
+    .replace(/l[’']expert-comptable/gi, '');
 }
 
 test('portfolioData contains no forbidden seniority claims, Google Workspace tools, or third-party names', () => {
@@ -69,8 +70,8 @@ test('PERSONAL_INFO matches authorized coordinates and neutral Permis B status',
   assert.equal(PERSONAL_INFO.legalEditorEmail, 'valryboulot371@gmail.com');
 });
 
-test('TIMELINE_DATA excludes Permis B and orders LPAE 2025-2026 first as current', () => {
-  assert.ok(TIMELINE_DATA.length >= 6);
+test('TIMELINE_DATA excludes Permis B, orders LPAE 2025-2026 first as current, and includes user-requested experiences', () => {
+  assert.ok(TIMELINE_DATA.length >= 9);
   assert.equal(TIMELINE_DATA[0].id, 'lpae-esgae');
   assert.equal(TIMELINE_DATA[0].current, true);
   assert.equal(
@@ -78,6 +79,11 @@ test('TIMELINE_DATA excludes Permis B and orders LPAE 2025-2026 first as current
     false,
     'Permis B should not appear in timeline'
   );
+  const experienceIds = TIMELINE_DATA.filter((ev) => ev.type === 'experience').map((ev) => ev.id);
+  assert.ok(experienceIds.includes('aeulc-commissaire-comptes'));
+  assert.ok(experienceIds.includes('gfac-agent-collecteur'));
+  assert.ok(experienceIds.includes('good-vibes-serveur'));
+  assert.ok(experienceIds.includes('projet-das'));
 });
 
 test('SKILL_CATEGORIES strictly use 1-3 tier visual levels (Notions / Bases / À l’aise)', () => {

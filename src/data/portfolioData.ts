@@ -55,6 +55,17 @@ export const TIMELINE_DATA: TimelineEvent[] = [
     ],
   },
   {
+    id: 'gfac-agent-collecteur',
+    period: 'Août 2026',
+    title: 'Technicien de surface et agent collecteur',
+    organization: 'GFAC (Grande Foire Agricole du Congo)',
+    location: 'Brazzaville',
+    type: 'experience',
+    description:
+      'Intervention en tant que technicien de surface et agent collecteur à la Grande Foire Agricole du Congo (GFAC).',
+    highlights: ['Août 2026 · GFAC (Grande Foire Agricole du Congo)'],
+  },
+  {
     id: 'masterclass-recouvrement',
     period: 'Mai 2026',
     title: 'Masterclass Recouvrement de créances (4 h)',
@@ -67,6 +78,17 @@ export const TIMELINE_DATA: TimelineEvent[] = [
       'Notions de balance âgée et repérage des retards de paiement',
       'Cas pratiques sur la relance graduelle J+3 à J+35 et l’approche amiable',
     ],
+  },
+  {
+    id: 'aeulc-commissaire-comptes',
+    period: '2025 – 2026',
+    title: 'Commissaire aux comptes',
+    organization: 'AEULC (Association des Étudiants de l’Université Libre du Congo)',
+    location: 'Brazzaville',
+    type: 'experience',
+    description:
+      'Poste de commissaire aux comptes occupé au sein de l’Association des Étudiants de l’Université Libre du Congo (AEULC).',
+    highlights: ['Mandat de 2025 à 2026 · AEULC (Université Libre du Congo)'],
   },
   {
     id: 'projet-das',
@@ -109,6 +131,16 @@ export const TIMELINE_DATA: TimelineEvent[] = [
       'Word, Excel, PowerPoint et Canva utilisés régulièrement',
       'Première campagne Facebook Ads réalisée (sans résultats concluants) et découverte des automatisations',
     ],
+  },
+  {
+    id: 'good-vibes-serveur',
+    period: 'Juillet – Septembre 2023',
+    title: 'Serveur',
+    organization: 'Good Vibes',
+    location: 'Brazzaville',
+    type: 'experience',
+    description: 'Poste de serveur occupé chez Good Vibes.',
+    highlights: ['Juillet à septembre 2023 · Good Vibes'],
   },
   {
     id: 'bac-d',

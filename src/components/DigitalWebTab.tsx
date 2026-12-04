@@ -5,8 +5,9 @@ import {
   SERVICES_DATA,
   PERSONAL_INFO,
 } from '../data/portfolioData.ts';
-import { Check, ChevronDown, ChevronRight, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Send, X } from 'lucide-react';
 import { Reveal } from './MotionPrimitives.tsx';
+import { buildContactMessage } from '../utils/contactMessages.ts';
 
 type ProjectFilter = 'all' | 'automation' | 'ads' | 'web';
 
@@ -99,7 +100,7 @@ function CustomSelect({ id, label, value, options, onChange }: CustomSelectProps
 }
 
 interface DigitalWebTabProps {
-  onOpenContact: () => void;
+  onOpenContact: (projectTitle?: string) => void;
 }
 
 export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
@@ -112,6 +113,8 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
   const [quoteDelay, setQuoteDelay] = useState<string>('Flexible (selon disponibilité)');
   const [quoteDetails, setQuoteDetails] = useState<string>('');
   const [quoteError, setQuoteError] = useState<string>('');
+  const [quoteSuccess, setQuoteSuccess] = useState<string>('');
+  const [isSubmittingQuote, setIsSubmittingQuote] = useState<boolean>(false);
 
   const modalRef = useRef<HTMLDivElement | null>(null);
 
@@ -174,17 +177,81 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
     { value: 'Flexible (selon disponibilité)', label: 'Flexible (selon disponibilité)' },
   ];
 
-  const quoteMessageText = `Bonjour Marion,\n\nNom : ${quoteName.trim()}\nContact : ${quoteContact.trim()}\nBesoin : ${quoteService}\nDélai : ${quoteDelay}\nPrécisions : ${quoteDetails.trim() || 'À préciser ensemble'}`;
-  const quoteWhatsappUrl = `https://wa.me/${PERSONAL_INFO.phone1Raw}?text=${encodeURIComponent(quoteMessageText)}`;
-  const quoteMailtoUrl = `mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent(`${quoteService} — ${quoteName.trim() || 'Nouveau message'}`)}&body=${encodeURIComponent(quoteMessageText)}`;
+  const builtQuote = buildContactMessage({
+    origin: 'digital',
+    senderName: quoteName,
+    senderContact: quoteContact,
+    service: quoteService,
+    delay: quoteDelay,
+    message: quoteDetails,
+  });
 
-  const handleQuoteChannelClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleQuoteChannelClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    channel: 'email' | 'whatsapp'
+  ) => {
     if (!quoteName.trim() || !quoteContact.trim()) {
       e.preventDefault();
       setQuoteError('Merci d’indiquer votre nom et un moyen de vous répondre (téléphone ou e-mail).');
+      setQuoteSuccess('');
       return;
     }
     setQuoteError('');
+    setQuoteSuccess('Votre message Digital Web a été préparé et enregistré.');
+    fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        origin: 'digital',
+        channel,
+        requireContact: true,
+        senderName: quoteName,
+        senderContact: quoteContact,
+        service: quoteService,
+        delay: quoteDelay,
+        message: quoteDetails,
+      }),
+    }).catch(() => {
+      // Laisse l’utilisateur continuer vers WhatsApp ou sa messagerie
+    });
+  };
+
+  const handleQuoteDirectSubmit = async () => {
+    if (!quoteName.trim() || !quoteContact.trim()) {
+      setQuoteError('Merci d’indiquer votre nom et un moyen de vous répondre (téléphone ou e-mail).');
+      setQuoteSuccess('');
+      return;
+    }
+    setIsSubmittingQuote(true);
+    setQuoteError('');
+    setQuoteSuccess('');
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          origin: 'digital',
+          channel: 'direct',
+          requireContact: true,
+          senderName: quoteName,
+          senderContact: quoteContact,
+          service: quoteService,
+          delay: quoteDelay,
+          message: quoteDetails,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setQuoteError(data?.error || 'Impossible d’enregistrer votre demande pour le moment.');
+        return;
+      }
+      setQuoteSuccess(`Votre demande Digital Web a bien été transmise (réf. ${data.id}).`);
+    } catch {
+      setQuoteError('Connexion au serveur indisponible. Utilisez WhatsApp ou e-mail ci-dessous.');
+    } finally {
+      setIsSubmittingQuote(false);
+    }
   };
 
   return (
@@ -420,19 +487,34 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
               </p>
             )}
 
+            {quoteSuccess && (
+              <p role="status" className="text-[13px] font-medium text-emerald-700 dark:text-emerald-400">
+                {quoteSuccess}
+              </p>
+            )}
+
             <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={handleQuoteDirectSubmit}
+                disabled={isSubmittingQuote}
+                className="btn-secondary w-full sm:w-auto gap-1.5"
+              >
+                <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{isSubmittingQuote ? 'Envoi...' : 'Enregistrer la demande'}</span>
+              </button>
               <a
-                href={quoteMailtoUrl}
-                onClick={handleQuoteChannelClick}
+                href={builtQuote.mailtoUrl}
+                onClick={(e) => handleQuoteChannelClick(e, 'email')}
                 className="btn-secondary w-full sm:w-auto"
               >
                 Envoyer par e-mail
               </a>
               <a
-                href={quoteWhatsappUrl}
+                href={builtQuote.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                onClick={handleQuoteChannelClick}
+                onClick={(e) => handleQuoteChannelClick(e, 'whatsapp')}
                 className="btn-primary group w-full sm:w-auto"
               >
                 <span>Envoyer sur WhatsApp</span>
@@ -508,8 +590,9 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
               <button
                 type="button"
                 onClick={() => {
+                  const title = selectedProject.title;
                   setSelectedProject(null);
-                  onOpenContact();
+                  onOpenContact(title);
                 }}
                 className="btn-primary group"
               >

@@ -2,8 +2,16 @@ import express, { Request, Response } from 'express';
 import { GoogleGenAI } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import { PERSONAL_INFO } from './src/data/portfolioData.ts';
+import {
+  buildContactMessage,
+  ContactChannel,
+  DIGITAL_CONTACT_TOPICS,
+  STAGE_CONTACT_TOPICS,
+} from './src/utils/contactMessages.ts';
 
 dotenv.config();
 
@@ -249,6 +257,190 @@ app.get('/api/projects', (_req: Request, res: Response) => {
     data: projects,
   });
 });
+
+interface ContactSubmissionRecord {
+  id: string;
+  createdAt: string;
+  origin: 'stage' | 'digital';
+  channel: ContactChannel;
+  subject: string;
+  senderName: string;
+  dispatchedVia: string[];
+}
+
+const MAX_CONTACT_RECORDS = 100;
+const contactSubmissions: ContactSubmissionRecord[] = [];
+
+function sanitizeContactText(val: unknown, maxLen: number): string {
+  if (typeof val !== 'string') return '';
+  return val
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .trim()
+    .slice(0, maxLen);
+}
+
+// Endpoint 4: Contextual WhatsApp & Email templates by origin (Profil & Stage vs Digital Web)
+app.get('/api/contact/templates', (_req: Request, res: Response) => {
+  res.json({
+    status: 'success',
+    origins: {
+      stage: {
+        label: 'Profil & Stage',
+        topics: STAGE_CONTACT_TOPICS,
+        sample: buildContactMessage({ origin: 'stage' }),
+      },
+      digital: {
+        label: 'Digital Web',
+        topics: DIGITAL_CONTACT_TOPICS,
+        sample: buildContactMessage({ origin: 'digital' }),
+      },
+    },
+    channels: {
+      whatsappPhone: PERSONAL_INFO.phone1,
+      email: PERSONAL_INFO.email,
+      emailRelayConfigured: Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL),
+      webhookConfigured: Boolean(process.env.CONTACT_WEBHOOK_URL),
+    },
+  });
+});
+
+// Endpoint 5: Process & optionally dispatch contact / follow-up requests
+app.post('/api/contact', async (req: Request, res: Response) => {
+  try {
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+    const rawOrigin = body.origin;
+    if (rawOrigin !== 'stage' && rawOrigin !== 'digital') {
+      return res.status(400).json({
+        error: 'Origine invalide. Valeurs attendues : "stage" ou "digital".',
+      });
+    }
+
+    const rawChannel = body.channel === undefined ? 'direct' : body.channel;
+    if (rawChannel !== 'whatsapp' && rawChannel !== 'email' && rawChannel !== 'direct') {
+      return res.status(400).json({
+        error: 'Canal invalide. Valeurs attendues : "whatsapp", "email" ou "direct".',
+      });
+    }
+
+    const senderName = sanitizeContactText(body.senderName, 120);
+    const senderContact = sanitizeContactText(body.senderContact, 160);
+    const topic = sanitizeContactText(body.topic, 160);
+    const service = sanitizeContactText(body.service, 160);
+    const delay = sanitizeContactText(body.delay, 80);
+    const projectTitle = sanitizeContactText(body.projectTitle, 160);
+    const message = sanitizeContactText(body.message, 2000);
+    const requireContact = body.requireContact === true;
+
+    if ((rawChannel === 'direct' || requireContact) && (!senderName || !senderContact)) {
+      return res.status(400).json({
+        error: 'Merci d’indiquer votre nom et un moyen de vous répondre (téléphone, WhatsApp ou e-mail).',
+      });
+    }
+
+    const built = buildContactMessage({
+      origin: rawOrigin,
+      channel: rawChannel,
+      senderName,
+      senderContact,
+      topic,
+      service,
+      delay,
+      projectTitle,
+      message,
+    });
+
+    const id = `cnt_${crypto.randomUUID().slice(0, 8)}`;
+    const createdAt = new Date().toISOString();
+    const dispatchedVia: string[] = ['recorded'];
+
+    // Optional real email dispatch via Resend REST API when configured
+    if (process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL) {
+      try {
+        const resendRes = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: process.env.CONTACT_FROM_EMAIL,
+            to: [process.env.CONTACT_TO_EMAIL || PERSONAL_INFO.email],
+            subject: built.subject,
+            text: built.body,
+          }),
+          signal: AbortSignal.timeout(5000),
+        });
+        if (resendRes.ok) {
+          dispatchedVia.push('resend_email');
+        }
+      } catch (relayErr) {
+        console.warn('Relais e-mail Resend indisponible:', relayErr);
+      }
+    }
+
+    // Optional webhook automation relay (n8n, Zapier, Make) when configured
+    if (process.env.CONTACT_WEBHOOK_URL) {
+      try {
+        const webhookRes = await fetch(process.env.CONTACT_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id,
+            createdAt,
+            origin: built.origin,
+            originLabel: built.originLabel,
+            channel: rawChannel,
+            senderName,
+            senderContact,
+            subject: built.subject,
+            message: built.body,
+            whatsappUrl: built.whatsappUrl,
+            mailtoUrl: built.mailtoUrl,
+          }),
+          signal: AbortSignal.timeout(5000),
+        });
+        if (webhookRes.ok) {
+          dispatchedVia.push('webhook');
+        }
+      } catch (webhookErr) {
+        console.warn('Relais webhook contact indisponible:', webhookErr);
+      }
+    }
+
+    if (contactSubmissions.length >= MAX_CONTACT_RECORDS) {
+      contactSubmissions.shift();
+    }
+    contactSubmissions.push({
+      id,
+      createdAt,
+      origin: built.origin,
+      channel: rawChannel,
+      subject: built.subject,
+      senderName: senderName || 'Non précisé',
+      dispatchedVia,
+    });
+
+    return res.status(201).json({
+      ok: true,
+      id,
+      createdAt,
+      origin: built.origin,
+      originLabel: built.originLabel,
+      channel: rawChannel,
+      subject: built.subject,
+      message: built.body,
+      whatsappUrl: built.whatsappUrl,
+      mailtoUrl: built.mailtoUrl,
+      dispatchedVia,
+    });
+  } catch (error) {
+    console.error('Erreur endpoint /api/contact:', error);
+    return res.status(500).json({
+      error: 'Impossible de traiter votre demande de contact pour le moment.',
+    });
+  }
+});
+
 
 // Setup Vite middlewares for development or serve dist in production
 async function startServer() {

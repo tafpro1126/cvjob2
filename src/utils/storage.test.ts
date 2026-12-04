@@ -8,12 +8,15 @@ import {
   isNotFoundRoute,
 } from './storage';
 
-test('resolveInitialTab defaults to stage on ?src=cv and opens digital on #digital', () => {
+test('resolveInitialTab always lands on stage unless ?tab=digital is explicitly passed', () => {
+  assert.equal(resolveInitialTab('', ''), 'stage');
   assert.equal(resolveInitialTab('?src=cv', ''), 'stage');
   assert.equal(resolveInitialTab('?src=cv', '#stage'), 'stage');
-  assert.equal(resolveInitialTab('?src=cv', '#digital'), 'digital');
-  assert.equal(resolveInitialTab('', '#projets'), 'digital');
-  assert.equal(resolveInitialTab('', '#services'), 'digital');
+  assert.equal(resolveInitialTab('?src=cv', '#digital'), 'stage');
+  assert.equal(resolveInitialTab('', '#projets'), 'stage');
+  assert.equal(resolveInitialTab('', '#services'), 'stage');
+  assert.equal(resolveInitialTab('', '#devis'), 'stage');
+  assert.equal(resolveInitialTab('?tab=digital', ''), 'digital');
 });
 
 test('resolveLegalHash maps legal anchor hashes accurately', () => {

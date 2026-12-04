@@ -62,14 +62,10 @@ export function saveThemePreference(theme: 'light' | 'dark'): void {
   }
 }
 
-export function resolveInitialTab(search: string, hash: string): 'stage' | 'digital' {
-  const cleanHash = (hash || '').toLowerCase();
-  if (cleanHash === '#digital' || cleanHash === '#projets' || cleanHash === '#services' || cleanHash === '#devis') {
-    return 'digital';
-  }
+export function resolveInitialTab(search: string, _hash: string): 'stage' | 'digital' {
   const params = new URLSearchParams(search || '');
-  if (params.get('src') === 'cv' || cleanHash === '#stage' || !cleanHash) {
-    return 'stage';
+  if (params.get('tab') === 'digital') {
+    return 'digital';
   }
   return 'stage';
 }
