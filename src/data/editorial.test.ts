@@ -65,7 +65,7 @@ test('PERSONAL_INFO matches authorized coordinates and neutral Permis B status',
   assert.equal(PERSONAL_INFO.location, 'Brazzaville');
   assert.equal(PERSONAL_INFO.driverLicense, 'Permis B (en cours)');
   assert.equal(PERSONAL_INFO.availability, 'À partir du 1er décembre 2026');
-  assert.equal(PERSONAL_INFO.cvDownloadUrl, '/assets/aistudio/valrymjob_88ec42d6.pdf');
+  assert.equal(PERSONAL_INFO.cvDownloadUrl, '/assets/aistudio/jobcv2__2__ee637175.pdf');
   assert.equal(PERSONAL_INFO.legalEditorName, 'Valry Moun');
   assert.equal(PERSONAL_INFO.legalEditorEmail, 'valryboulot371@gmail.com');
 });
