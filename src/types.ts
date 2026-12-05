@@ -27,17 +27,26 @@ export interface SkillCategory {
   }[];
 }
 
+export interface ProjectScreenshot {
+  src: string;
+  alt: string;
+  caption?: string;
+  objectPosition?: 'top' | 'center';
+}
+
 export interface ProjectCase {
   id: string;
   title: string;
   category: 'automation' | 'ads' | 'web';
   categoryLabel: string;
-  badge: 'Projet réel' | 'Démonstration';
+  badge: 'Projet réel' | 'Démonstration' | 'En développement';
   summary: string;
   workDone: string;
   honestResult: string;
   stack: string[];
   mockupType: 'desktop' | 'mobile';
+  screenshots?: ProjectScreenshot[];
+  demoUrl?: string;
 }
 
 export interface ServiceOffering {

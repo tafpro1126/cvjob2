@@ -106,6 +106,7 @@ interface DigitalWebTabProps {
 export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
   const [selectedCategory, setSelectedCategory] = useState<ProjectFilter>('all');
   const [selectedProject, setSelectedProject] = useState<ProjectCase | null>(null);
+  const [activeShotIdx, setActiveShotIdx] = useState<number>(0);
 
   const [quoteName, setQuoteName] = useState<string>('');
   const [quoteContact, setQuoteContact] = useState<string>('');
@@ -125,6 +126,7 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
 
   useEffect(() => {
     if (!selectedProject) return;
+    setActiveShotIdx(0);
 
     const prevFocused = document.activeElement as HTMLElement | null;
     const container = modalRef.current;
@@ -330,7 +332,7 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {filteredProjects.map((project, idx) => (
             <Reveal key={project.id} delayMs={idx * 60}>
               <article className="project-card overflow-hidden flex flex-col h-full">
@@ -340,29 +342,69 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
                   className="text-left flex-1 flex flex-col justify-between cursor-pointer w-full group"
                 >
                   <div>
-                    {/* Device frame preview slot for real screenshot [IMAGE] */}
-                    <div className="h-48 bg-[var(--surface)] overflow-hidden relative flex items-center justify-center p-5">
+                    {/* Device frame preview slot for real screenshot(s) */}
+                    <div className="h-48 bg-[var(--surface)] overflow-hidden relative flex items-center justify-center p-4">
                       <div className="project-card-media w-full h-full flex items-center justify-center">
                         {project.mockupType === 'desktop' ? (
-                          <div className="w-full max-w-[260px] rounded-[8px] bg-[#0A2540] text-white p-3.5 shadow-md space-y-2.5">
-                            <div className="flex items-center justify-between text-[10px] text-white/70">
+                          <div className="w-full max-w-[275px] rounded-[8px] bg-[#0A2540] text-white p-2.5 shadow-md space-y-2">
+                            <div className="flex items-center justify-between text-[10px] text-white/75 px-0.5">
                               <span className="inline-flex items-center gap-1">
                                 <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
                                 <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
                                 <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
                               </span>
-                              <span>Capture écran</span>
+                              <span>
+                                {project.screenshots && project.screenshots.length > 1
+                                  ? `${project.screenshots.length} captures`
+                                  : 'Capture écran'}
+                              </span>
                             </div>
-                            <div className="h-20 rounded bg-white/10 border border-dashed border-white/25 flex items-center justify-center text-[11px] text-white/80">
-                              [IMAGE]
-                            </div>
+                            {project.screenshots && project.screenshots.length > 0 ? (
+                              <div className="relative h-28 rounded-[5px] overflow-hidden bg-slate-900 border border-white/15">
+                                <img
+                                  src={project.screenshots[0].src}
+                                  alt={project.screenshots[0].alt}
+                                  loading="lazy"
+                                  className={`w-full h-full object-cover ${
+                                    project.screenshots[0].objectPosition === 'center'
+                                      ? 'object-center'
+                                      : 'object-top'
+                                  }`}
+                                />
+                                {project.screenshots[1] && (
+                                  <div className="absolute right-1.5 bottom-1.5 w-20 h-12 rounded-[4px] overflow-hidden border border-white/70 shadow-lg bg-white">
+                                    <img
+                                      src={project.screenshots[1].src}
+                                      alt={project.screenshots[1].alt}
+                                      loading="lazy"
+                                      className="w-full h-full object-cover object-center"
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="h-24 rounded bg-white/10 border border-dashed border-white/25 flex items-center justify-center text-[11px] text-white/80">
+                                [IMAGE]
+                              </div>
+                            )}
                           </div>
                         ) : (
                           <div className="w-28 h-36 rounded-[14px] bg-[#0A2540] text-white p-2.5 shadow-md flex flex-col justify-between">
                             <div className="w-8 h-1 rounded-full bg-white/25 mx-auto" />
-                            <div className="flex-1 my-2 rounded bg-white/10 border border-dashed border-white/25 flex items-center justify-center text-[10px] text-white/80">
-                              [IMAGE]
-                            </div>
+                            {project.screenshots && project.screenshots.length > 0 ? (
+                              <div className="flex-1 my-2 rounded overflow-hidden border border-white/15 bg-slate-900">
+                                <img
+                                  src={project.screenshots[0].src}
+                                  alt={project.screenshots[0].alt}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover object-top"
+                                />
+                              </div>
+                            ) : (
+                              <div className="flex-1 my-2 rounded bg-white/10 border border-dashed border-white/25 flex items-center justify-center text-[10px] text-white/80">
+                                [IMAGE]
+                              </div>
+                            )}
                             <div className="text-[9px] text-white/70 text-center">Mobile</div>
                           </div>
                         )}
@@ -387,12 +429,28 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
                       </div>
                     </div>
                   </div>
+                </button>
 
-                  <div className="px-6 pb-5 pt-4 border-t border-[var(--hairline)] flex items-center justify-between text-[14px] font-medium text-[var(--accent)]">
+                <div className="px-6 pb-5 pt-4 border-t border-[var(--hairline)] flex flex-wrap items-center justify-between gap-2 text-[14px] font-medium">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(project)}
+                    className="inline-flex items-center gap-1.5 text-[var(--accent)] hover:underline cursor-pointer"
+                  >
                     <span>Voir les détails</span>
                     <ChevronRight className="w-4 h-4 chevron-slide" aria-hidden="true" />
-                  </div>
-                </button>
+                  </button>
+                  {project.demoUrl && (
+                    <a
+                      href={project.demoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[12.5px] font-normal text-[var(--muted)] hover:text-[var(--accent)] underline underline-offset-2 truncate max-w-[210px]"
+                    >
+                      {project.demoUrl}
+                    </a>
+                  )}
+                </div>
               </article>
             </Reveal>
           ))}
@@ -558,6 +616,58 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
               </button>
             </div>
 
+            {selectedProject.screenshots && selectedProject.screenshots.length > 0 && (
+              <div className="space-y-3">
+                <div className="rounded-[8px] overflow-hidden border border-[var(--hairline)] bg-[var(--surface)]">
+                  <img
+                    src={
+                      (selectedProject.screenshots[activeShotIdx] || selectedProject.screenshots[0]).src
+                    }
+                    alt={
+                      (selectedProject.screenshots[activeShotIdx] || selectedProject.screenshots[0]).alt
+                    }
+                    className="w-full h-auto max-h-[340px] object-contain mx-auto block"
+                  />
+                  {(selectedProject.screenshots[activeShotIdx] || selectedProject.screenshots[0]).caption && (
+                    <div className="px-3.5 py-2 border-t border-[var(--hairline)] text-[12.5px] text-[var(--muted)] bg-[var(--surface)]">
+                      {(selectedProject.screenshots[activeShotIdx] || selectedProject.screenshots[0]).caption}
+                    </div>
+                  )}
+                </div>
+
+                {selectedProject.screenshots.length > 1 && (
+                  <div className="grid grid-cols-2 gap-3">
+                    {selectedProject.screenshots.map((shot, idx) => {
+                      const active = idx === activeShotIdx;
+                      return (
+                        <button
+                          key={shot.src}
+                          type="button"
+                          onClick={() => setActiveShotIdx(idx)}
+                          className={`rounded-[6px] overflow-hidden border text-left transition-all cursor-pointer bg-[var(--surface)] ${
+                            active
+                              ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/25'
+                              : 'border-[var(--hairline)] opacity-80 hover:opacity-100'
+                          }`}
+                        >
+                          <img
+                            src={shot.src}
+                            alt={shot.alt}
+                            className="w-full aspect-[16/9] object-contain block"
+                          />
+                          {shot.caption && (
+                            <div className="px-2.5 py-1.5 text-[12px] font-medium text-[var(--ink)] truncate border-t border-[var(--hairline)] bg-[var(--surface)]">
+                              {shot.caption}
+                            </div>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="space-y-5 text-[15px] leading-relaxed">
               <div className="space-y-1">
                 <div className="text-[12px] font-medium text-[var(--subtle)] uppercase tracking-wider">
@@ -581,24 +691,52 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
                 </div>
                 <p className="text-[var(--muted)]">{selectedProject.honestResult}</p>
               </div>
+
+              {selectedProject.demoUrl && (
+                <div className="space-y-1 pt-4 border-t border-[var(--hairline)]">
+                  <div className="text-[12px] font-medium text-[var(--subtle)] uppercase tracking-wider">
+                    Lien du site
+                  </div>
+                  <a
+                    href={selectedProject.demoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block text-[14px] font-medium text-[var(--accent)] hover:underline break-all"
+                  >
+                    {selectedProject.demoUrl}
+                  </a>
+                </div>
+              )}
             </div>
 
             <div className="pt-4 border-t border-[var(--hairline)] flex flex-wrap items-center justify-between gap-3">
               <button type="button" onClick={() => setSelectedProject(null)} className="btn-secondary">
                 Fermer
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const title = selectedProject.title;
-                  setSelectedProject(null);
-                  onOpenContact(title);
-                }}
-                className="btn-primary group"
-              >
-                <span>Échanger à ce sujet</span>
-                <ChevronRight className="w-4 h-4 chevron-slide" aria-hidden="true" />
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {selectedProject.demoUrl && (
+                  <a
+                    href={selectedProject.demoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-secondary"
+                  >
+                    Voir le site
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const title = selectedProject.title;
+                    setSelectedProject(null);
+                    onOpenContact(title);
+                  }}
+                  className="btn-primary group"
+                >
+                  <span>Échanger à ce sujet</span>
+                  <ChevronRight className="w-4 h-4 chevron-slide" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
         </div>

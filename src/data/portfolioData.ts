@@ -358,16 +358,57 @@ export const DIGITAL_PROJECTS_DATA: ProjectCase[] = [
     mockupType: 'mobile',
   },
   {
-    id: 'projet-3',
-    title: 'Projet 3 — [À COMPLÉTER : Page web réalisée avec l’aide de l’IA]',
+    id: 'menuafrica',
+    title: 'MenuAfrica — SaaS de menu digital pour restaurateurs',
     category: 'web',
-    categoryLabel: 'Création web & IA',
-    badge: 'Démonstration',
-    summary: '[À COMPLÉTER : Mise en page d’un petit site de présentation avec l’aide d’outils d’IA et d’un éditeur simple.]',
-    workDone: '[À COMPLÉTER : Structuration du contenu, adaptation mobile et essais d’hébergement.]',
-    honestResult: '[À COMPLÉTER : Compétence acquise ou point encore à améliorer.]',
-    stack: ['Création web + IA', 'Word / Canva'],
+    categoryLabel: 'Web & IA · SaaS',
+    badge: 'En développement',
+    summary: 'Plateforme SaaS de menu digital encore en cours de développement pour les restaurateurs.',
+    workDone: 'Conception de la page d’accueil, de l’interface de connexion restaurateur et de la structure web du projet MenuAfrica.',
+    honestResult: 'Projet toujours en cours de développement : les premières interfaces (accueil et connexion) sont fonctionnelles, et les modules métier continuent d’être ajoutés.',
+    stack: ['Création web + IA', 'Interface SaaS', 'Cloudflare Pages'],
     mockupType: 'desktop',
+    demoUrl: 'https://menuafrica.pages.dev/',
+    screenshots: [
+      {
+        src: '/assets/aistudio/Capture_d__cran_2026-12-04_231850_574d7bfc.png',
+        alt: 'Page d’accueil de la plateforme MenuAfrica',
+        caption: 'Page d’accueil MenuAfrica',
+      },
+      {
+        src: '/assets/aistudio/Capture_d__cran_2026-12-04_232106_eb57e2cd.png',
+        alt: 'Écran de connexion restaurateur MenuAfrica',
+        caption: 'Connexion restaurateur (« Bon retour Chef ! »)',
+      },
+    ],
+  },
+  {
+    id: 'lukolo-finance',
+    title: 'Lukolo Finance — Gestion de trésorerie (AEULC)',
+    category: 'web',
+    categoryLabel: 'Web · Trésorerie associative',
+    badge: 'En développement',
+    summary:
+      'Application web de gestion de trésorerie encore en cours de développement pour l’AEULC (l’association des étudiants de l’ULC, dont je suis le commissaire aux comptes), pour faciliter l’enregistrement et le suivi des recettes et dépenses effectuées.',
+    workDone:
+      'Conception de l’écran d’accueil et de connexion AEULC, ainsi que du tableau de bord de trésorerie (solde total, entrées, sorties, flux de dépenses, santé budgétaire) et des vues Transactions, Budgets, Rapports, Équipe et Audit.',
+    honestResult:
+      'Application encore en cours de développement : les écrans d’accueil et du tableau de bord de suivi des recettes et dépenses sont déjà posés et continuent d’être complétés pour l’AEULC.',
+    stack: ['Application web', 'Gestion de trésorerie', 'Suivi recettes & dépenses'],
+    mockupType: 'desktop',
+    screenshots: [
+      {
+        src: '/assets/aistudio/Capture_d__cran_2026-12-05_174359_1f33e0fb.jpg',
+        alt: 'Écran d’accueil et de connexion Lukolo Finance pour l’AEULC',
+        caption: 'Accueil & connexion Lukolo Finance (AEULC)',
+        objectPosition: 'center',
+      },
+      {
+        src: '/assets/aistudio/Capture_d__cran_2026-12-05_175318_4967e570.jpg',
+        alt: 'Tableau de bord de gestion de trésorerie Lukolo Finance',
+        caption: 'Tableau de bord (solde total, entrées, sorties)',
+      },
+    ],
   },
 ];
 

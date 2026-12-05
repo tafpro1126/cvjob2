@@ -95,9 +95,21 @@ test('SKILL_CATEGORIES strictly use 1-3 tier visual levels (Notions / Bases / À
   }
 });
 
-test('DIGITAL_PROJECTS_DATA uses honest Projet 1-3 titles and badges', () => {
-  assert.equal(DIGITAL_PROJECTS_DATA.length, 3);
+test('DIGITAL_PROJECTS_DATA uses honest project badges and includes MenuAfrica and Lukolo Finance screenshots', () => {
+  assert.equal(DIGITAL_PROJECTS_DATA.length, 4);
   for (const proj of DIGITAL_PROJECTS_DATA) {
-    assert.ok(['Projet réel', 'Démonstration'].includes(proj.badge), `Invalid badge for ${proj.id}`);
+    assert.ok(
+      ['Projet réel', 'Démonstration', 'En développement'].includes(proj.badge),
+      `Invalid badge for ${proj.id}`
+    );
   }
+  const menuAfrica = DIGITAL_PROJECTS_DATA.find((p) => p.id === 'menuafrica');
+  assert.ok(menuAfrica, 'Expected menuafrica project');
+  assert.equal(menuAfrica.badge, 'En développement');
+  assert.equal(menuAfrica.screenshots?.length, 2);
+
+  const lukoloFinance = DIGITAL_PROJECTS_DATA.find((p) => p.id === 'lukolo-finance');
+  assert.ok(lukoloFinance, 'Expected lukolo-finance project');
+  assert.equal(lukoloFinance.badge, 'En développement');
+  assert.equal(lukoloFinance.screenshots?.length, 2);
 });
