@@ -113,10 +113,10 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
   const pctBucket4 = (agingReport.buckets.contentious.amount / bucketTotal) * 100;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 space-y-24 lg:space-y-32">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-14 lg:pt-24 lg:pb-16 space-y-24 lg:space-y-32">
 
       {/* SECTION 1 : PROFIL & OBJECTIF */}
-      <section id="a-propos" className="scroll-mt-24">
+      <section id="a-propos" className="scroll-mt-18">
         <Reveal>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
             <div className="lg:col-span-4 space-y-3">
@@ -169,7 +169,7 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
       </section>
 
       {/* SECTION 2 : COMPÉTENCES HONNÊTES (●○○ Notions / ●●○ Bases / ●●● À l'aise) */}
-      <section id="competences" className="scroll-mt-24 pt-16 border-t border-[var(--hairline)]">
+      <section id="competences" className="scroll-mt-18 pt-16 border-t border-[var(--hairline)]">
         <Reveal>
           <div className="space-y-6 mb-12">
             <div className="max-w-2xl space-y-2.5">
@@ -278,7 +278,7 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
       </section>
 
       {/* SECTION 3 : BLOC "AUJOURD'HUI -> EN STAGE" (Deux colonnes sur fond teinté) */}
-      <section id="objectifs-stage" className="scroll-mt-24 pt-16 border-t border-[var(--hairline)]">
+      <section id="objectifs-stage" className="scroll-mt-18 pt-16 border-t border-[var(--hairline)]">
         <Reveal>
           <div className="space-y-2 mb-8">
             <div className="text-[13px] font-medium text-[var(--accent)]">
@@ -322,7 +322,7 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
       </section>
 
       {/* SECTION 4 : PREUVES VISUELLES INTERACTIVES (EXEMPLES FICTIFS) */}
-      <section id="exemples" className="scroll-mt-24 pt-16 border-t border-[var(--hairline)]">
+      <section id="exemples" className="scroll-mt-18 pt-16 border-t border-[var(--hairline)]">
         <Reveal>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
             <div className="max-w-xl space-y-2">
@@ -797,7 +797,7 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
       </section>
 
       {/* SECTION 5 : PARCOURS (Frise verticale fine avec points, élément actuel mis en avant, ordre chronologique inversé) */}
-      <section id="parcours" className="scroll-mt-24 pt-16 border-t border-[var(--hairline)]">
+      <section id="parcours" className="scroll-mt-18 pt-16 border-t border-[var(--hairline)]">
         <Reveal>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
             <div className="space-y-2">

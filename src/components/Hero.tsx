@@ -3,11 +3,9 @@ import { PERSONAL_INFO } from '../data/portfolioData.ts';
 import { ChevronRight, MapPin } from 'lucide-react';
 import { AnimatedCounter, Reveal } from './MotionPrimitives.tsx';
 import { StripeGradientCanvas } from './StripeGradientCanvas.tsx';
-import { ActiveTab } from '../types.ts';
-
 interface HeroProps {
   onOpenContact: () => void;
-  onNavigate: (tab: ActiveTab, sectionId?: string) => void;
+  onNavigate: (sectionId: string) => void;
 }
 
 const CREDENTIAL_CAROUSEL = [
@@ -59,7 +57,7 @@ export function Hero({ onOpenContact, onNavigate }: HeroProps) {
   }, []);
 
   return (
-    <section className="relative overflow-hidden pt-7 pb-16 sm:pt-10 sm:pb-24">
+    <section id="home" className="relative overflow-hidden pt-7 pb-16 sm:pt-10 sm:pb-24 scroll-mt-18">
       
       {/* Vagues WebGL continues façon Stripe (thème clair vif, thème sombre profond) */}
       <div
@@ -126,7 +124,7 @@ export function Hero({ onOpenContact, onNavigate }: HeroProps) {
             </div>
 
             <p className="hero-sub-enter text-[18px] sm:text-[20px] font-normal text-[var(--muted)] leading-[1.55] max-w-2xl">
-              Je m’appelle Glory Marion MOUNDONGO, et je travaille sous le nom de Valry Moun pour mes projets numériques. Après deux ans en gestion à l’Université Libre du Congo, j’ai obtenu ma Licence Professionnelle en Administration des Entreprises (LPAE) à l’ESGAE, à Brazzaville. Je cherche un stage de 3 à 6 mois pour apprendre sur le terrain et me rendre utile rapidement.
+              Je m’appelle Marion Moun, et je travaille sous le nom de Valry Moun pour mes projets numériques. Après deux ans en gestion à l’Université Libre du Congo, j’ai obtenu ma Licence Professionnelle en Administration des Entreprises (LPAE) à l’ESGAE, à Brazzaville. Je cherche un stage de 3 à 6 mois pour apprendre sur le terrain et me rendre utile rapidement.
             </p>
 
             {/* Carrousel horizontal des repères de parcours */}
@@ -160,23 +158,29 @@ export function Hero({ onOpenContact, onNavigate }: HeroProps) {
                 <ChevronRight className="w-4 h-4 chevron-slide" aria-hidden="true" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('stage')}
+              <a
+                href="#stage"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('stage');
+                }}
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-3 text-[15px] font-medium text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer transition-colors duration-150 group"
               >
                 <span>Explorer Profil &amp; Stage</span>
                 <ChevronRight className="w-4 h-4 chevron-slide" aria-hidden="true" />
-              </button>
+              </a>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('digital', 'projets')}
+              <a
+                href="#digital"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('digital');
+                }}
                 className="inline-flex items-center gap-1.5 min-h-[44px] px-3 text-[15px] font-medium text-[var(--ink)] hover:text-[var(--accent)] hover:underline cursor-pointer transition-colors duration-150 group"
               >
                 <span>Explorer Digital Web</span>
                 <ChevronRight className="w-4 h-4 chevron-slide" aria-hidden="true" />
-              </button>
+              </a>
             </div>
           </div>
 

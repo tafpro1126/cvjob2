@@ -15,14 +15,14 @@ export const PERSONAL_INFO = {
   legalEditorName: 'Valry Moun',
   legalEditorStatus: 'personne physique, Brazzaville, Congo',
   legalEditorEmail: 'valryboulot371@gmail.com',
-  publicationDirector: 'Marion Moun',
+  publicationDirector: 'Glory Marion MOUNDONGO',
   hostInfo: 'Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis · +1 (650) 319-8930 · cloudflare.com',
   driverLicense: 'Permis B (en cours)',
   availability: 'À partir du 1er décembre 2026',
   cvDownloadUrl: '/assets/aistudio/jobcv2__2__ee637175.pdf',
   siteDomainPlaceholder: 'https://[DOMAINE_A_COMPLETER]',
   linkedInUrl: 'https://linkedin.com/in/[PROFIL_LINKEDIN_A_COMPLETER]',
-  languages: 'Français (langue de travail), Anglais (intermédiaire, formation BYU-Pathway)',
+  languages: 'Français (natif), Anglais (intermédiaire, formation BYU-Pathway)',
   whyMePoints: [
     {
       title: 'Je viens pour apprendre',

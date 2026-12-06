@@ -137,7 +137,7 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 space-y-24 lg:space-y-32">
 
       {/* SECTION 1 : AUTO-FORMATION NUMÉRIQUE */}
-      <section id="passerelle" className="scroll-mt-24">
+      <section id="passerelle" className="scroll-mt-18">
         <Reveal>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
             <div className="lg:col-span-4 space-y-3">
@@ -162,7 +162,7 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
       </section>
 
       {/* SECTION 2 : MES PROJETS NUMÉRIQUES */}
-      <section id="projets" className="scroll-mt-24 pt-16 border-t border-[var(--hairline)]">
+      <section id="projets" className="scroll-mt-18 pt-16 border-t border-[var(--hairline)]">
         <Reveal>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div className="space-y-2 max-w-xl">
@@ -440,7 +440,7 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
       </section>
 
       {/* SECTION 3 : UN PETIT BESOIN ? PARLONS-EN (Formulaire discret) */}
-      <section id="devis" className="scroll-mt-24 pt-16 border-t border-[var(--hairline)] space-y-10">
+      <section id="devis" className="scroll-mt-18 pt-16 border-t border-[var(--hairline)] space-y-10">
         <Reveal>
           <div className="bg-[var(--surface)] rounded-[10px] p-6 sm:p-10 space-y-6">
             <div className="max-w-xl space-y-1.5">

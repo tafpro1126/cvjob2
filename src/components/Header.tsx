@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import { ActiveTab } from '../types.ts';
+import { useEffect, useRef, useState, MouseEvent as ReactMouseEvent } from 'react';
 import { PERSONAL_INFO } from '../data/portfolioData.ts';
+import { ActiveNavSection } from '../utils/storage.ts';
 import { ChevronDown, ChevronRight, Home, Menu, Moon, Sun, X } from 'lucide-react';
 
 interface HeaderProps {
-  activeNav: 'home' | 'stage' | 'digital';
-  onNavigate: (tab: ActiveTab, sectionId?: string, scrollToTop?: boolean) => void;
+  activeNav: ActiveNavSection;
+  onNavigate: (sectionId: string, scrollToTop?: boolean) => void;
   onOpenContact: () => void;
   isDark: boolean;
   onToggleTheme: () => void;
@@ -75,11 +75,16 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
     }, 180);
   };
 
-  const handleSelectItem = (tab: ActiveTab, sectionId?: string, scrollToTop?: boolean) => {
+  const handleAnchorClick = (
+    e: ReactMouseEvent<HTMLAnchorElement>,
+    sectionId: string,
+    scrollToTop = false
+  ) => {
+    e.preventDefault();
     clearHoverTimers();
     setOpenDropdown(null);
     setMobileMenuOpen(false);
-    onNavigate(tab, sectionId, scrollToTop);
+    onNavigate(sectionId, scrollToTop);
   };
 
   return (
@@ -93,10 +98,7 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
         <a
           href="#home"
           aria-label={`Accueil — ${PERSONAL_INFO.name}`}
-          onClick={(e) => {
-            e.preventDefault();
-            handleSelectItem('stage', undefined, true);
-          }}
+          onClick={(e) => handleAnchorClick(e, 'home', true)}
           className="inline-flex items-center min-h-[44px] py-1 shrink-0 rounded-[6px] focus-visible:outline-none"
         >
           <img
@@ -108,15 +110,16 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
           />
         </a>
 
-        {/* Center: Home + Direct Tab Links + Chevron/Hover Intent Dropdowns (Desktop md+) */}
+        {/* Center: Same-page Anchor Links + Existing Dropdowns (Desktop md+) */}
         <nav aria-label="Navigation principale" className="hidden md:flex items-center gap-3 lg:gap-7">
 
-          {/* Home link with its own violet active underline */}
+          {/* Home link */}
           <div className="relative py-2 flex items-center">
             <div className="relative inline-flex items-center pb-1.5">
-              <button
-                type="button"
-                onClick={() => handleSelectItem('stage', undefined, true)}
+              <a
+                href="#home"
+                aria-current={activeNav === 'home' ? 'true' : undefined}
+                onClick={(e) => handleAnchorClick(e, 'home', true)}
                 className={`inline-flex items-center gap-1.5 text-[13.5px] lg:text-[15px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 ${
                   activeNav === 'home'
                     ? 'text-[var(--ink)]'
@@ -125,8 +128,9 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
               >
                 <Home className="w-3.5 h-3.5 lg:w-4 lg:h-4" aria-hidden="true" />
                 <span>Home</span>
-              </button>
+              </a>
               <span
+                aria-hidden="true"
                 className={`absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--accent)] transition-transform duration-200 origin-left ${
                   activeNav === 'home' ? 'scale-x-100' : 'scale-x-0'
                 }`}
@@ -134,16 +138,17 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
             </div>
           </div>
 
-          {/* Profil & Stage (Text clicks directly to tab; Hover delay or Chevron click opens dropdown) */}
+          {/* Profil & Stage (#stage) */}
           <div
             className="relative py-2 flex items-center"
             onMouseEnter={() => handleMouseEnterNav('stage')}
             onMouseLeave={handleMouseLeaveNav}
           >
             <div className="relative inline-flex items-center gap-0.5 lg:gap-1 pb-1.5">
-              <button
-                type="button"
-                onClick={() => handleSelectItem('stage')}
+              <a
+                href="#stage"
+                aria-current={activeNav === 'stage' ? 'true' : undefined}
+                onClick={(e) => handleAnchorClick(e, 'stage')}
                 className={`text-[13.5px] lg:text-[15px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 ${
                   activeNav === 'stage'
                     ? 'text-[var(--ink)]'
@@ -151,7 +156,7 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
                 }`}
               >
                 Profil &amp; Stage
-              </button>
+              </a>
               <button
                 type="button"
                 aria-expanded={openDropdown === 'stage'}
@@ -174,6 +179,7 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
                 />
               </button>
               <span
+                aria-hidden="true"
                 className={`absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--accent)] transition-transform duration-200 origin-left ${
                   activeNav === 'stage' ? 'scale-x-100' : 'scale-x-0'
                 }`}
@@ -185,52 +191,53 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
                 id="dropdown-stage"
                 className="dropdown-panel absolute left-0 top-full mt-1 w-64 p-2 z-50"
               >
-                <button
-                  type="button"
-                  onClick={() => handleSelectItem('stage', 'a-propos')}
+                <a
+                  href="#a-propos"
+                  onClick={(e) => handleAnchorClick(e, 'a-propos')}
                   className="w-full text-left px-3 py-2.5 rounded-[6px] hover:bg-[var(--surface)] transition-colors cursor-pointer block"
                 >
                   <div className="text-[14px] font-medium text-[var(--ink)]">Profil &amp; Objectif</div>
                   <div className="text-[12px] text-[var(--muted)]">Stage de 3 à 6 mois à Brazzaville</div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectItem('stage', 'competences')}
+                </a>
+                <a
+                  href="#competences"
+                  onClick={(e) => handleAnchorClick(e, 'competences')}
                   className="w-full text-left px-3 py-2.5 rounded-[6px] hover:bg-[var(--surface)] transition-colors cursor-pointer block"
                 >
                   <div className="text-[14px] font-medium text-[var(--ink)]">Mes bases &amp; compétences</div>
                   <div className="text-[12px] text-[var(--muted)]">Notions, bases et outils bureautiques</div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectItem('stage', 'exemples')}
+                </a>
+                <a
+                  href="#exemples"
+                  onClick={(e) => handleAnchorClick(e, 'exemples')}
                   className="w-full text-left px-3 py-2.5 rounded-[6px] hover:bg-[var(--surface)] transition-colors cursor-pointer block"
                 >
                   <div className="text-[14px] font-medium text-[var(--ink)]">Exemples fictifs</div>
                   <div className="text-[12px] text-[var(--muted)]">Recouvrement, commerce, comptabilité, management</div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectItem('stage', 'parcours')}
+                </a>
+                <a
+                  href="#parcours"
+                  onClick={(e) => handleAnchorClick(e, 'parcours')}
                   className="w-full text-left px-3 py-2.5 rounded-[6px] hover:bg-[var(--surface)] transition-colors cursor-pointer block"
                 >
                   <div className="text-[14px] font-medium text-[var(--ink)]">Parcours</div>
                   <div className="text-[12px] text-[var(--muted)]">ESGAE, ULC, DAS 1 &amp; 2, Masterclass 4 h</div>
-                </button>
+                </a>
               </div>
             )}
           </div>
 
-          {/* Digital Web (Text clicks directly to tab; Hover delay or Chevron click opens dropdown) */}
+          {/* Digital Web (#digital) */}
           <div
             className="relative py-2 flex items-center"
             onMouseEnter={() => handleMouseEnterNav('digital')}
             onMouseLeave={handleMouseLeaveNav}
           >
             <div className="relative inline-flex items-center gap-0.5 lg:gap-1 pb-1.5">
-              <button
-                type="button"
-                onClick={() => handleSelectItem('digital')}
+              <a
+                href="#digital"
+                aria-current={activeNav === 'digital' ? 'true' : undefined}
+                onClick={(e) => handleAnchorClick(e, 'digital')}
                 className={`text-[13.5px] lg:text-[15px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 ${
                   activeNav === 'digital'
                     ? 'text-[var(--ink)]'
@@ -238,7 +245,7 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
                 }`}
               >
                 Digital Web
-              </button>
+              </a>
               <button
                 type="button"
                 aria-expanded={openDropdown === 'digital'}
@@ -261,6 +268,7 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
                 />
               </button>
               <span
+                aria-hidden="true"
                 className={`absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--accent)] transition-transform duration-200 origin-left ${
                   activeNav === 'digital' ? 'scale-x-100' : 'scale-x-0'
                 }`}
@@ -272,39 +280,48 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
                 id="dropdown-digital"
                 className="dropdown-panel absolute left-0 top-full mt-1 w-64 p-2 z-50"
               >
-                <button
-                  type="button"
-                  onClick={() => handleSelectItem('digital', 'projets')}
+                <a
+                  href="#projets"
+                  onClick={(e) => handleAnchorClick(e, 'projets')}
                   className="w-full text-left px-3 py-2.5 rounded-[6px] hover:bg-[var(--surface)] transition-colors cursor-pointer block"
                 >
                   <div className="text-[14px] font-medium text-[var(--ink)]">Mes projets numériques</div>
                   <div className="text-[12px] text-[var(--muted)]">n8n, Zapier, Facebook Ads, web + IA</div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectItem('digital', 'devis')}
+                </a>
+                <a
+                  href="#devis"
+                  onClick={(e) => handleAnchorClick(e, 'devis')}
                   className="w-full text-left px-3 py-2.5 rounded-[6px] hover:bg-[var(--surface)] transition-colors cursor-pointer block"
                 >
                   <div className="text-[14px] font-medium text-[var(--ink)]">Un petit besoin ?</div>
                   <div className="text-[12px] text-[var(--muted)]">Formulaire simple WhatsApp &amp; e-mail</div>
-                </button>
+                </a>
               </div>
             )}
           </div>
 
-          {/* Contact direct link */}
+          {/* Contact anchor link (#contact) */}
           <div className="relative py-2 flex items-center">
-            <button
-              type="button"
-              onClick={() => {
-                clearHoverTimers();
-                setOpenDropdown(null);
-                onOpenContact();
-              }}
-              className="pb-1.5 text-[13.5px] lg:text-[15px] font-medium text-[var(--muted)] hover:text-[var(--ink)] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150"
-            >
-              Contact
-            </button>
+            <div className="relative inline-flex items-center pb-1.5">
+              <a
+                href="#contact"
+                aria-current={activeNav === 'contact' ? 'true' : undefined}
+                onClick={(e) => handleAnchorClick(e, 'contact')}
+                className={`text-[13.5px] lg:text-[15px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 ${
+                  activeNav === 'contact'
+                    ? 'text-[var(--ink)]'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                Contact
+              </a>
+              <span
+                aria-hidden="true"
+                className={`absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--accent)] transition-transform duration-200 origin-left ${
+                  activeNav === 'contact' ? 'scale-x-100' : 'scale-x-0'
+                }`}
+              />
+            </div>
           </div>
 
         </nav>
@@ -365,91 +382,109 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
 
       {/* Fullscreen Mobile Navigation Panel (< 768px) */}
       {mobileMenuOpen && (
-        <div
+        <nav
           id="mobile-fullscreen-menu"
+          aria-label="Menu mobile"
           className="md:hidden fixed inset-0 top-18 min-h-[calc(100dvh-4.5rem)] z-50 bg-[var(--bg)] flex flex-col justify-between p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto"
         >
           <div className="space-y-8">
             <div className="pb-4 border-b border-[var(--hairline)]">
-              <button
-                type="button"
-                onClick={() => handleSelectItem('stage', undefined, true)}
-                className="inline-flex items-center gap-2.5 w-full text-left py-2 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
+              <a
+                href="#home"
+                aria-current={activeNav === 'home' ? 'true' : undefined}
+                onClick={(e) => handleAnchorClick(e, 'home', true)}
+                className={`inline-flex items-center gap-2.5 w-full text-left py-2 text-[18px] font-medium cursor-pointer ${
+                  activeNav === 'home' ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
+                }`}
               >
                 <Home className="w-5 h-5" aria-hidden="true" />
                 <span>Home</span>
-              </button>
+              </a>
             </div>
 
             <div className="space-y-3">
-              <div className="text-[12px] font-medium text-[var(--subtle)] uppercase tracking-wider">
+              <a
+                href="#stage"
+                aria-current={activeNav === 'stage' ? 'true' : undefined}
+                onClick={(e) => handleAnchorClick(e, 'stage')}
+                className={`block text-[12px] font-medium uppercase tracking-wider ${
+                  activeNav === 'stage' ? 'text-[var(--accent)]' : 'text-[var(--subtle)]'
+                }`}
+              >
                 Profil &amp; Stage
-              </div>
+              </a>
               <div className="space-y-1">
-                <button
-                  type="button"
-                  onClick={() => handleSelectItem('stage', 'a-propos')}
-                  className="w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
+                <a
+                  href="#a-propos"
+                  onClick={(e) => handleAnchorClick(e, 'a-propos')}
+                  className="block w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
                 >
-                  À propos &amp; Objectif
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectItem('stage', 'parcours')}
-                  className="w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
+                  Profil &amp; Objectif
+                </a>
+                <a
+                  href="#competences"
+                  onClick={(e) => handleAnchorClick(e, 'competences')}
+                  className="block w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
+                >
+                  Mes bases &amp; compétences
+                </a>
+                <a
+                  href="#exemples"
+                  onClick={(e) => handleAnchorClick(e, 'exemples')}
+                  className="block w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
+                >
+                  Exemples fictifs
+                </a>
+                <a
+                  href="#parcours"
+                  onClick={(e) => handleAnchorClick(e, 'parcours')}
+                  className="block w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
                 >
                   Parcours
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectItem('stage', 'competences')}
-                  className="w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
-                >
-                  Compétences
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectItem('stage', 'exemples')}
-                  className="w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
-                >
-                  Exemples métiers
-                </button>
+                </a>
               </div>
             </div>
 
             <div className="pt-6 border-t border-[var(--hairline)] space-y-3">
-              <div className="text-[12px] font-medium text-[var(--subtle)] uppercase tracking-wider">
+              <a
+                href="#digital"
+                aria-current={activeNav === 'digital' ? 'true' : undefined}
+                onClick={(e) => handleAnchorClick(e, 'digital')}
+                className={`block text-[12px] font-medium uppercase tracking-wider ${
+                  activeNav === 'digital' ? 'text-[var(--accent)]' : 'text-[var(--subtle)]'
+                }`}
+              >
                 Digital Web
-              </div>
+              </a>
               <div className="space-y-1">
-                <button
-                  type="button"
-                  onClick={() => handleSelectItem('digital', 'projets')}
-                  className="w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
+                <a
+                  href="#projets"
+                  onClick={(e) => handleAnchorClick(e, 'projets')}
+                  className="block w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
                 >
                   Mes projets numériques
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectItem('digital', 'devis')}
-                  className="w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
+                </a>
+                <a
+                  href="#devis"
+                  onClick={(e) => handleAnchorClick(e, 'devis')}
+                  className="block w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
                 >
                   Un petit besoin ?
-                </button>
+                </a>
               </div>
             </div>
 
             <div className="pt-6 border-t border-[var(--hairline)]">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenContact();
-                }}
-                className="w-full text-left py-2.5 text-[18px] font-medium text-[var(--ink)] cursor-pointer"
+              <a
+                href="#contact"
+                aria-current={activeNav === 'contact' ? 'true' : undefined}
+                onClick={(e) => handleAnchorClick(e, 'contact')}
+                className={`block w-full text-left py-2.5 text-[18px] font-medium cursor-pointer ${
+                  activeNav === 'contact' ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
+                }`}
               >
                 Contact
-              </button>
+              </a>
             </div>
           </div>
 
@@ -475,7 +510,7 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
               <ChevronRight className="w-4 h-4 chevron-slide" aria-hidden="true" />
             </button>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );

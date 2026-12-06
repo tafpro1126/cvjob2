@@ -63,6 +63,13 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
     mentions: 'Mentions légales',
   };
 
+  const lastUpdatedByDoc: Record<LegalDocType, string> = {
+    confidentialite: '17 novembre 2026',
+    mentions: '17 novembre 2026',
+    cgu: '6 décembre 2026',
+    cookies: '6 décembre 2026',
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
@@ -82,7 +89,7 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
               {titles[activeDoc]}
             </h2>
             <p className="text-[13px] text-[var(--muted)] mt-1 tnum">
-              Dernière mise à jour : 17 novembre 2026
+              Dernière mise à jour : {lastUpdatedByDoc[activeDoc]}
             </p>
           </div>
           <button
@@ -113,10 +120,13 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
               </p>
             </section>
 
-            <section className="space-y-1">
+            <section className="space-y-2">
               <h3 className="text-[15px] font-medium text-[var(--ink)]">2. Données collectées</h3>
               <p>
-                Lorsque vous utilisez les formulaires de prise de contact, vous transmettez volontairement votre nom, votre téléphone ou e-mail et le contenu de votre message. Le paramètre <code className="text-[var(--ink)]">?src=cv</code> est lu localement par le navigateur pour ouvrir la partie « Profil &amp; Stage ».
+                <strong className="font-medium text-[var(--ink)]">Ce que vous me transmettez.</strong> Lorsque vous utilisez un formulaire de contact, vous transmettez volontairement votre nom, votre téléphone ou votre e-mail et le contenu de votre message.
+              </p>
+              <p>
+                <strong className="font-medium text-[var(--ink)]">Données techniques.</strong> Comme pour tout site internet, l’hébergeur (Cloudflare) traite des données techniques de connexion (adresse IP, date et heure, pages consultées) pour assurer le fonctionnement et la sécurité du site. Si vous arrivez par le QR code de mon CV, l’adresse du lien peut contenir une indication d’origine. Elle ne sert pas à vous identifier.
               </p>
             </section>
 
@@ -130,7 +140,7 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
             <section className="space-y-1">
               <h3 className="text-[15px] font-medium text-[var(--ink)]">4. Durée de conservation et destinataires</h3>
               <p>
-                Les échanges reçus sont conservés le temps du suivi de candidature ou du besoin échangé, et au maximum 24 mois après le dernier contact. {PERSONAL_INFO.legalEditorName} en est l’unique destinataire ; aucune donnée n’est cédée à des tiers.
+                Les échanges reçus sont conservés le temps du suivi de candidature ou du besoin échangé, et au maximum 24 mois après le dernier contact. Glory Marion MOUNDONGO (nom de travail : Valry Moun) en est l’unique destinataire ; aucune donnée n’est cédée à des tiers.
               </p>
             </section>
 
@@ -158,35 +168,42 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
             <section className="space-y-1">
               <h3 className="text-[15px] font-medium text-[var(--ink)]">1. Objet du site</h3>
               <p>
-                Ce site présente le parcours de {PERSONAL_INFO.legalEditorName} en vue d’un stage de 3 à 6 mois en commerce, comptabilité, recouvrement ou management à Brazzaville, ainsi que ses apprentissages et petits projets numériques.
+                Ce site est le portfolio personnel de <span className="text-[var(--ink)] font-medium">Glory Marion MOUNDONGO</span> (nom de travail : <span className="text-[var(--ink)] font-medium">{PERSONAL_INFO.legalEditorName}</span>). Il présente son parcours, ses bases en gestion et ses projets numériques en vue d’un stage de 3 à 6 mois en commerce, comptabilité, recouvrement ou management à Brazzaville.
               </p>
             </section>
 
             <section className="space-y-1">
-              <h3 className="text-[15px] font-medium text-[var(--ink)]">2. Propriété intellectuelle</h3>
+              <h3 className="text-[15px] font-medium text-[var(--ink)]">2. Accès et prise de contact</h3>
               <p>
-                Les textes, maquettes et présentations publiés sur ce site appartiennent à {PERSONAL_INFO.legalEditorName}, sauf mention contraire.
+                La consultation du site est gratuite et libre d’accès. Les formulaires et boutons de contact permettent uniquement de préparer un message transmis par vos soins via e-mail ou WhatsApp, sans créer d’engagement automatique ni de relation contractuelle.
               </p>
             </section>
 
             <section className="space-y-1">
-              <h3 className="text-[15px] font-medium text-[var(--ink)]">3. Exemples illustratifs</h3>
+              <h3 className="text-[15px] font-medium text-[var(--ink)]">3. Propriété intellectuelle</h3>
               <p>
-                Les tableaux interactifs (balance âgée, suivi comptable et de trésorerie, prospection) reposent exclusivement sur des données fictives à but démonstratif.
+                Les textes, maquettes, schémas et présentations créés pour ce site appartiennent à Glory Marion MOUNDONGO (nom de travail : {PERSONAL_INFO.legalEditorName}), sauf mention contraire. Les noms et marques d’outils tiers cités demeurent la propriété de leurs détenteurs respectifs. Toute reproduction à des fins commerciales sans accord préalable est interdite.
               </p>
             </section>
 
             <section className="space-y-1">
-              <h3 className="text-[15px] font-medium text-[var(--ink)]">4. Absence d’engagement contractuel</h3>
+              <h3 className="text-[15px] font-medium text-[var(--ink)]">4. Simulations fictives et projets présentés</h3>
               <p>
-                Les descriptions de prestations présentées sont informatives. Toute mission fait l’objet d’un devis validé au préalable.
+                Les modèles interactifs (recouvrement, commerce, comptabilité, management) utilisent exclusivement des données fictives à but pédagogique. Les projets numériques présentés reflètent de façon transparente des travaux réels ou en cours de développement, sans garantie de continuité de service pour un usage externe.
               </p>
             </section>
 
             <section className="space-y-1">
-              <h3 className="text-[15px] font-medium text-[var(--ink)]">5. Loi applicable</h3>
+              <h3 className="text-[15px] font-medium text-[var(--ink)]">5. Liens externes et responsabilité</h3>
               <p>
-                Les présentes conditions sont soumises au droit applicable en République du Congo (Brazzaville).
+                Le site peut renvoyer vers des liens externes (exemples en ligne, messagerie WhatsApp ou ouverture d’e-mail). L’éditeur n’est pas responsable du fonctionnement, du contenu ou des conditions propres à ces plateformes tierces, ni d’éventuelles indisponibilités techniques ponctuelles.
+              </p>
+            </section>
+
+            <section className="space-y-1">
+              <h3 className="text-[15px] font-medium text-[var(--ink)]">6. Loi applicable</h3>
+              <p>
+                Les présentes Conditions Générales d’Utilisation sont soumises au droit applicable en République du Congo (Brazzaville).
               </p>
             </section>
           </div>
@@ -194,15 +211,19 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
 
         {activeDoc === 'cookies' && (
           <div className="space-y-4 text-[14px] text-[var(--muted)] leading-relaxed">
-            <p>
-              Ce site limite au strict minimum le stockage local sur votre navigateur et n’active aucune mesure d’audience sans votre accord explicite.
-            </p>
+            <section className="space-y-1">
+              <h3 className="text-[15px] font-medium text-[var(--ink)]">1. Principe général</h3>
+              <p>
+                Ce site n’utilise aucun cookie publicitaire ni traceur de suivi inter-sites. Il recourt uniquement à deux clés techniques enregistrées dans le stockage local de votre navigateur (<code className="text-[var(--ink)]">localStorage</code>) pour mémoriser vos préférences d’affichage et votre choix de consentement.
+              </p>
+            </section>
 
             <div className="overflow-x-auto border border-[var(--hairline)] rounded-[8px]">
               <table className="w-full text-left text-[13px]">
                 <thead className="bg-[var(--surface)] text-[var(--ink)] border-b border-[var(--hairline)]">
                   <tr>
-                    <th className="py-2.5 px-3 font-medium">Nom</th>
+                    <th className="py-2.5 px-3 font-medium">Nom / Clé</th>
+                    <th className="py-2.5 px-3 font-medium">Catégorie</th>
                     <th className="py-2.5 px-3 font-medium">Finalité</th>
                     <th className="py-2.5 px-3 font-medium">Durée</th>
                   </tr>
@@ -210,24 +231,34 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
                 <tbody className="divide-y divide-[var(--hairline)]">
                   <tr>
                     <td className="py-2.5 px-3 font-mono text-[var(--ink)]">mm_cookie_consent_v1</td>
-                    <td className="py-2.5 px-3">Enregistrement de vos choix de consentement</td>
-                    <td className="py-2.5 px-3 tnum">12 mois</td>
+                    <td className="py-2.5 px-3">Essentiel (stockage local)</td>
+                    <td className="py-2.5 px-3">Enregistrement de votre choix sur la bannière de consentement</td>
+                    <td className="py-2.5 px-3">Jusqu’à suppression ou modification dans le navigateur</td>
                   </tr>
                   <tr>
                     <td className="py-2.5 px-3 font-mono text-[var(--ink)]">mm_theme_v1</td>
-                    <td className="py-2.5 px-3">Mémorisation du thème clair ou sombre</td>
-                    <td className="py-2.5 px-3 tnum">12 mois</td>
+                    <td className="py-2.5 px-3">Essentiel (stockage local)</td>
+                    <td className="py-2.5 px-3">Mémorisation de votre préférence entre thème clair et thème sombre</td>
+                    <td className="py-2.5 px-3">Jusqu’à suppression ou modification dans le navigateur</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 px-3 font-mono text-[var(--ink)]">Mesure d’audience</td>
-                    <td className="py-2.5 px-3">Chargée uniquement après consentement explicite</td>
-                    <td className="py-2.5 px-3 tnum">[À COMPLÉTER]</td>
+                    <td className="py-2.5 px-3 font-medium text-[var(--ink)]">Mesure d’audience</td>
+                    <td className="py-2.5 px-3">Optionnelle (désactivée par défaut)</td>
+                    <td className="py-2.5 px-3">Prévue uniquement en cas d’accord explicite ; aucun outil d’analyse tiers n’est chargé actuellement</td>
+                    <td className="py-2.5 px-3">Aucune donnée collectée sans accord</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
-            <div className="pt-2">
+            <section className="space-y-1">
+              <h3 className="text-[15px] font-medium text-[var(--ink)]">2. Gérer ou modifier vos choix</h3>
+              <p>
+                Vous pouvez modifier ou retirer votre choix à tout moment via le bouton ci-dessous, le lien « Gérer mes cookies » en bas de page, ou en effaçant les données de site depuis les paramètres de votre navigateur.
+              </p>
+            </section>
+
+            <div className="pt-1">
               <button
                 type="button"
                 onClick={() => {
@@ -236,7 +267,7 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
                 }}
                 className="btn-secondary"
               >
-                Modifier mes choix de cookies
+                Gérer mes choix de cookies
               </button>
             </div>
           </div>

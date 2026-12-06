@@ -7,6 +7,7 @@ interface CookieBannerProps {
   onAcceptAll: () => void;
   onRejectAll: () => void;
   onOpenCustomize: () => void;
+  onOpenCookiePolicy?: () => void;
 }
 
 export function CookieBanner({
@@ -14,6 +15,7 @@ export function CookieBanner({
   onAcceptAll,
   onRejectAll,
   onOpenCustomize,
+  onOpenCookiePolicy,
 }: CookieBannerProps) {
   if (!visible) return null;
 
@@ -25,10 +27,19 @@ export function CookieBanner({
     >
       <div className="space-y-1 max-w-xl">
         <p className="text-[13px] sm:text-[14px] font-medium text-[var(--ink)]">
-          Respect de votre vie privée
+          Gestion des cookies et préférences
         </p>
         <p className="text-[12px] sm:text-[13px] text-[var(--muted)] leading-snug sm:leading-relaxed">
-          Stockage essentiel pour vos préférences de thème et consentement. La mesure d&apos;audience reste désactivée sans votre accord.
+          Ce site utilise uniquement un stockage local essentiel (thème clair/sombre et mémorisation de votre choix). Aucune mesure d’audience n’est activée sans votre accord.{' '}
+          {onOpenCookiePolicy && (
+            <button
+              type="button"
+              onClick={onOpenCookiePolicy}
+              className="text-[var(--accent)] underline hover:opacity-85 cursor-pointer font-medium"
+            >
+              Politique cookies
+            </button>
+          )}
         </p>
       </div>
 
@@ -64,6 +75,7 @@ interface CookiePreferencesModalProps {
   currentPrefs: CookiePreferences | null;
   onClose: () => void;
   onSave: (analyticsEnabled: boolean) => void;
+  onOpenCookiePolicy?: () => void;
 }
 
 export function CookiePreferencesModal({
@@ -71,6 +83,7 @@ export function CookiePreferencesModal({
   currentPrefs,
   onClose,
   onSave,
+  onOpenCookiePolicy,
 }: CookiePreferencesModalProps) {
   const [analytics, setAnalytics] = useState<boolean>(currentPrefs?.analytics ?? false);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -136,22 +149,22 @@ export function CookiePreferencesModal({
       <div
         ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-[10px] bg-[var(--surface-elevated)] border border-[var(--hairline)] shadow-2xl p-6 sm:p-8 space-y-6"
+        className="w-full max-w-xl rounded-[10px] bg-[var(--surface-elevated)] border border-[var(--hairline)] shadow-2xl p-6 sm:p-8 space-y-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="cookie-prefs-title" className="text-[20px] font-semibold text-[var(--ink)]">
-              Personnaliser mes cookies
+              Gérer mes cookies
             </h2>
             <p className="text-[14px] text-[var(--muted)] mt-1">
-              Choisissez les catégories autorisées sur ce navigateur.
+              Choisissez les préférences autorisées sur ce navigateur. Vous pouvez modifier votre choix à tout moment.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fermer la fenêtre des préférences"
-            className="w-9 h-9 rounded-[6px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-[6px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)] transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -162,52 +175,89 @@ export function CookiePreferencesModal({
           <div className="py-4 flex items-start justify-between gap-4">
             <div className="space-y-1">
               <div className="text-[15px] font-medium text-[var(--ink)]">
-                Essentiels (toujours actifs)
+                Stockage essentiel
               </div>
               <p className="text-[13px] text-[var(--muted)] leading-relaxed">
-                Mémorisation du thème clair/sombre et enregistrement de votre choix de consentement.
+                Enregistrement du thème clair/sombre et de votre choix de consentement en stockage local (<code className="text-[var(--ink)]">localStorage</code>). Nécessaire au bon fonctionnement du site.
               </p>
             </div>
-            <span className="text-[13px] font-medium text-[var(--accent)] shrink-0 pt-0.5">
-              Actif
+            <span className="text-[12.5px] font-medium text-[var(--accent)] shrink-0 pt-0.5 whitespace-nowrap">
+              Toujours actif
             </span>
           </div>
 
           {/* Mesure d'audience */}
           <div className="py-4 flex items-start justify-between gap-4">
             <div className="space-y-1">
-              <label htmlFor="toggle-analytics" className="text-[15px] font-medium text-[var(--ink)] cursor-pointer">
-                Mesure d'audience
+              <label
+                id="label-toggle-analytics"
+                htmlFor="toggle-analytics"
+                className="text-[15px] font-medium text-[var(--ink)] cursor-pointer"
+              >
+                Mesure d’audience (optionnelle)
               </label>
               <p className="text-[13px] text-[var(--muted)] leading-relaxed">
-                Statistiques anonymes de visite (désactivée par défaut, chargée uniquement après consentement).
+                Statistiques anonymes de visite. Désactivée par défaut : aucun outil de mesure d’audience tiers n’est chargé sans votre accord explicite.
               </p>
             </div>
-            <input
-              id="toggle-analytics"
-              type="checkbox"
-              checked={analytics}
-              onChange={(e) => setAnalytics(e.target.checked)}
-              className="w-5 h-5 mt-1 accent-[var(--accent)] cursor-pointer shrink-0 rounded-[4px]"
-            />
+            <div className="flex flex-col items-end gap-1 shrink-0 pt-0.5">
+              <button
+                id="toggle-analytics"
+                type="button"
+                role="switch"
+                aria-checked={analytics}
+                aria-labelledby="label-toggle-analytics"
+                onClick={() => setAnalytics((prev) => !prev)}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
+                  analytics ? 'bg-[var(--accent)]' : 'bg-[var(--hairline)]'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                    analytics ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+              <span className="text-[12px] text-[var(--muted)]">
+                {analytics ? 'Autorisée' : 'Refusée'}
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-3">
-          <button
-            type="button"
-            onClick={() => onSave(false)}
-            className="btn-secondary"
-          >
-            Tout refuser
-          </button>
-          <button
-            type="button"
-            onClick={() => onSave(analytics)}
-            className="btn-primary"
-          >
-            Enregistrer mes choix
-          </button>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {onOpenCookiePolicy ? (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenCookiePolicy();
+              }}
+              className="text-[13px] text-[var(--accent)] underline hover:opacity-85 text-left whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Politique cookies
+            </button>
+          ) : (
+            <span />
+          )}
+
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => onSave(false)}
+              className="btn-secondary"
+            >
+              Tout refuser
+            </button>
+            <button
+              type="button"
+              onClick={() => onSave(analytics)}
+              className="btn-primary"
+            >
+              Enregistrer mes choix
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, MouseEvent as ReactMouseEvent } from 'react';
 import { ActiveTab } from './types.ts';
 import { Header } from './components/Header.tsx';
 import { Hero } from './components/Hero.tsx';
@@ -9,11 +9,14 @@ import { CookieBanner, CookiePreferencesModal } from './components/CookieConsent
 import { LegalModal } from './components/LegalModals.tsx';
 import { PERSONAL_INFO } from './data/portfolioData.ts';
 import {
+  ActiveNavSection,
   CookiePreferences,
   LegalDocType,
+  hasCvVisitParam,
   readCookiePreferences,
   readSavedTheme,
-  resolveInitialTab,
+  resolveActiveNavSection,
+  resolveInitialAnchor,
   resolveLegalHash,
   saveCookiePreferences,
   saveThemePreference,
@@ -21,11 +24,32 @@ import {
 import { ChevronRight, Mail, MapPin, Phone } from 'lucide-react';
 import { buildQuickContactLinks } from './utils/contactMessages.ts';
 
-export type NavSection = 'home' | 'stage' | 'digital';
+function getScrollBehavior(): ScrollBehavior {
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return 'auto';
+  }
+  return 'smooth';
+}
+
+function getSectionOrigin(section: ActiveNavSection): ActiveTab {
+  return section === 'digital' ? 'digital' : 'stage';
+}
+
+function mapAnchorToNavSection(anchorId: string | null): ActiveNavSection {
+  if (!anchorId || anchorId === 'home') return 'home';
+  if (anchorId === 'digital' || anchorId === 'passerelle' || anchorId === 'projets' || anchorId === 'devis') {
+    return 'digital';
+  }
+  if (anchorId === 'contact') return 'contact';
+  return 'stage';
+}
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('stage');
-  const [activeNav, setActiveNav] = useState<NavSection>('home');
+  const [activeNav, setActiveNav] = useState<ActiveNavSection>('home');
   const [isDark, setIsDark] = useState<boolean>(false);
 
   // Modals & Consent states
@@ -36,6 +60,7 @@ export default function App() {
   const [showCookieBanner, setShowCookieBanner] = useState<boolean>(false);
   const [isCookieModalOpen, setIsCookieModalOpen] = useState<boolean>(false);
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
+  const [navScrollLockUntil, setNavScrollLockUntil] = useState<number>(0);
 
   useEffect(() => {
     // 1. Theme initialization (saved preference or automatic OS prefers-color-scheme)
@@ -54,76 +79,131 @@ export default function App() {
     setCookiePrefs(storedConsent);
     setShowCookieBanner(!storedConsent);
 
-    // 3. Initial route & hash handler (?src=cv, #stage, #digital, #confidentialite, #cgu, #cookies, #mentions-legales)
-    const syncRoute = () => {
+    // 3. Preserve ?src=cv visit tracking without redirecting away from top of Home
+    if (hasCvVisitParam(window.location.search)) {
+      document.documentElement.dataset.visitSource = 'cv';
+    } else {
+      delete document.documentElement.dataset.visitSource;
+    }
+
+    // 4. Initial route & explicit hash anchor handler
+    const jumpToAnchorInstant = (anchorId: string) => {
+      const performJump = () => {
+        const el = document.getElementById(anchorId);
+        if (!el) return;
+        const htmlEl = document.documentElement;
+        const prevInlineBehavior = htmlEl.style.scrollBehavior;
+        htmlEl.style.scrollBehavior = 'auto';
+        const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 72;
+        const targetTop = Math.max(
+          0,
+          Math.round(el.getBoundingClientRect().top + window.scrollY - headerHeight)
+        );
+        window.scrollTo({ top: targetTop, behavior: 'instant' as ScrollBehavior });
+        window.requestAnimationFrame(() => {
+          htmlEl.style.scrollBehavior = prevInlineBehavior;
+        });
+      };
+
+      window.requestAnimationFrame(performJump);
+      window.setTimeout(performJump, 120);
+      window.setTimeout(performJump, 320);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(performJump).catch(() => {});
+      }
+    };
+
+    const syncRoute = (isInitialLoad = false) => {
       const legalDoc = resolveLegalHash(window.location.hash);
       if (legalDoc) {
         setActiveLegalDoc(legalDoc);
+        return;
       }
 
-      const resolvedTab = resolveInitialTab(window.location.search, window.location.hash);
-      setActiveTab(resolvedTab);
-
-      const cleanHash = window.location.hash.replace('#', '').toLowerCase();
-      const staleDigitalHashes = ['digital', 'projets', 'services', 'devis'];
-
-      if (resolvedTab === 'digital') {
-        setActiveNav('digital');
-      } else if (staleDigitalHashes.includes(cleanHash)) {
-        // Nettoie tout ancien hash Digital Web pour garantir l’arrivée sur Home + Profil & Stage
+      const targetAnchor = resolveInitialAnchor(window.location.search, window.location.hash);
+      if (!targetAnchor) {
         setActiveNav('home');
-        try {
-          window.history.replaceState(null, '', '#home');
-        } catch {
-          // Ignore history restriction
-        }
-      } else if (cleanHash && !legalDoc && cleanHash !== 'home' && cleanHash !== 'stage') {
-        setActiveNav('stage');
-      } else if (cleanHash === 'stage') {
-        setActiveNav('stage');
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        return;
+      }
+
+      const targetSection = mapAnchorToNavSection(targetAnchor);
+      setNavScrollLockUntil(Date.now() + 1400);
+      setActiveNav(targetSection);
+
+      if (isInitialLoad || getScrollBehavior() === 'auto') {
+        jumpToAnchorInstant(targetAnchor);
       } else {
-        setActiveNav('home');
-      }
-
-      if (
-        cleanHash &&
-        !legalDoc &&
-        cleanHash !== 'home' &&
-        cleanHash !== 'stage' &&
-        !staleDigitalHashes.includes(cleanHash)
-      ) {
         window.setTimeout(() => {
-          const el = document.getElementById(cleanHash);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 80);
+          const el = document.getElementById(targetAnchor);
+          if (el) {
+            el.scrollIntoView({
+              behavior: getScrollBehavior(),
+              block: 'start',
+            });
+          }
+        }, 60);
       }
     };
 
-    syncRoute();
-    window.addEventListener('hashchange', syncRoute);
-    return () => window.removeEventListener('hashchange', syncRoute);
+    syncRoute(true);
+    const onHashChange = () => syncRoute(false);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  // Automatically sync Home vs Profil & Stage underline as user scrolls between Hero and #tab-content-area
-  const [navScrollLockUntil, setNavScrollLockUntil] = useState<number>(0);
-
+  // Synchronize active navigation link with visible section via IntersectionObserver + boundary fallback
   useEffect(() => {
-    if (activeTab !== 'stage') return;
-    const onScroll = () => {
+    const sectionIds: ActiveNavSection[] = ['home', 'stage', 'digital', 'contact'];
+
+    const updateActiveFromPositions = () => {
       if (Date.now() < navScrollLockUntil) return;
-      const contentEl = document.getElementById('tab-content-area');
-      if (!contentEl) return;
-      const rect = contentEl.getBoundingClientRect();
-      // When tab content reaches upper viewport, highlight Profil & Stage; above it, highlight Home
-      if (rect.top <= 180) {
-        setActiveNav((prev) => (prev === 'stage' ? prev : 'stage'));
-      } else {
-        setActiveNav((prev) => (prev === 'home' ? prev : 'home'));
-      }
+      const positions = sectionIds
+        .map((id) => {
+          const el = document.getElementById(id);
+          return el ? { id, top: el.getBoundingClientRect().top } : null;
+        })
+        .filter((item): item is { id: ActiveNavSection; top: number } => item !== null);
+
+      if (positions.length === 0) return;
+
+      const nextNav = resolveActiveNavSection(
+        positions,
+        window.scrollY,
+        window.innerHeight,
+        document.documentElement.scrollHeight,
+        120
+      );
+      setActiveNav((prev) => (prev === nextNav ? prev : nextNav));
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [activeTab, navScrollLockUntil]);
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            () => {
+              updateActiveFromPositions();
+            },
+            {
+              root: null,
+              rootMargin: '-72px 0px -35% 0px',
+              threshold: [0, 0.05, 0.25],
+            }
+          )
+        : null;
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && observer) observer.observe(el);
+    });
+
+    window.addEventListener('scroll', updateActiveFromPositions, { passive: true });
+    updateActiveFromPositions();
+
+    return () => {
+      if (observer) observer.disconnect();
+      window.removeEventListener('scroll', updateActiveFromPositions);
+    };
+  }, [navScrollLockUntil]);
 
   // Keep <link id="app-favicon"> synchronized with the active light/dark theme
   useEffect(() => {
@@ -142,41 +222,41 @@ export default function App() {
     });
   };
 
-  const handleNavigate = (tab: ActiveTab, sectionId?: string, scrollToTop?: boolean) => {
-    setNavScrollLockUntil(Date.now() + 700);
-    setActiveTab(tab);
+  const handleNavigate = (sectionId: string, scrollToTop = false) => {
+    setNavScrollLockUntil(Date.now() + 1400);
+    const behavior = getScrollBehavior();
 
-    if (scrollToTop) {
+    if (scrollToTop || sectionId === 'home') {
       setActiveNav('home');
       try {
         window.history.replaceState(null, '', '#home');
       } catch {
         window.location.hash = '#home';
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior });
       return;
     }
 
-    setActiveNav(tab);
+    setActiveNav(mapAnchorToNavSection(sectionId));
     try {
-      if (tab === 'stage') {
-        const targetHash = sectionId ? `#${sectionId}` : '#stage';
-        window.history.replaceState(null, '', targetHash);
-      } else {
-        // Ne pas figer #digital ou #projets dans l’URL afin de toujours revenir sur Home + Profil & Stage
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
-      }
+      window.history.replaceState(null, '', `#${sectionId}`);
     } catch {
-      // Ignore history restriction
+      window.location.hash = `#${sectionId}`;
     }
 
-    window.setTimeout(() => {
-      const targetId = sectionId || 'tab-content-area';
-      const el = document.getElementById(targetId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 50);
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior, block: 'start' });
+    }
+  };
+
+  const handleFooterAnchorClick = (
+    e: ReactMouseEvent<HTMLAnchorElement>,
+    sectionId: string,
+    scrollToTop = false
+  ) => {
+    e.preventDefault();
+    handleNavigate(sectionId, scrollToTop);
   };
 
   const handleAcceptAllCookies = () => {
@@ -210,18 +290,19 @@ export default function App() {
   };
 
   const openContactModal = (origin?: ActiveTab, projectTitle?: string) => {
-    setContactOrigin(origin ?? activeTab);
+    setContactOrigin(origin ?? getSectionOrigin(activeNav));
     setContactProjectTitle(projectTitle);
     setIsContactOpen(true);
   };
 
-  const footerQuickLinks = buildQuickContactLinks(activeTab);
+  const currentOrigin = getSectionOrigin(activeNav);
+  const quickLinksStage = buildQuickContactLinks('stage');
+  const quickLinksCurrent = buildQuickContactLinks(currentOrigin);
 
   const closeLegalDoc = () => {
     setActiveLegalDoc(null);
     try {
-      const safeHash = activeNav === 'home' || activeTab === 'digital' ? '#home' : '#stage';
-      window.history.replaceState(null, '', safeHash);
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
     } catch {
       // Ignore history restriction
     }
@@ -234,34 +315,99 @@ export default function App() {
       <Header
         activeNav={activeNav}
         onNavigate={handleNavigate}
-        onOpenContact={() => openContactModal(activeTab)}
+        onOpenContact={() => openContactModal(currentOrigin)}
         isDark={isDark}
         onToggleTheme={toggleDarkMode}
       />
 
-      {/* Main Content */}
+      {/* Unified Single-Page Home */}
       <main className="flex-1">
+        {/* a) Hero */}
         <Hero
           onOpenContact={() => openContactModal('stage')}
           onNavigate={handleNavigate}
         />
 
-        <div id="tab-content-area" className="scroll-mt-20 border-t border-[var(--hairline)]">
-          {activeTab === 'stage' ? (
-            <div id="stage">
-              <ProfileStageTab onOpenContact={() => openContactModal('stage')} />
+        {/* b) Section Profil & Stage (id="stage") */}
+        <div id="stage" className="scroll-mt-18 border-t border-[var(--hairline)]">
+          <ProfileStageTab onOpenContact={() => openContactModal('stage')} />
+
+          {/* Transition courte entre Profil & Stage et Digital Web */}
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
+            <div className="rounded-[10px] border border-[var(--hairline)] bg-[var(--surface)]/75 px-6 py-6 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="text-[16px] sm:text-[17px] font-medium text-[var(--ink)]">
+                Et côté numérique…
+              </p>
+              <a
+                href="#digital"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavigate('digital');
+                }}
+                className="btn-secondary group self-start sm:self-auto"
+              >
+                <span>Voir mes projets numériques ↓</span>
+              </a>
             </div>
-          ) : (
-            <div id="digital">
-              <DigitalWebTab
-                onOpenContact={(projectTitle) => openContactModal('digital', projectTitle)}
-              />
-            </div>
-          )}
+          </div>
         </div>
+
+        {/* c) Section Digital Web (id="digital") */}
+        <div id="digital" className="scroll-mt-18 border-t border-[var(--hairline)]">
+          <DigitalWebTab
+            onOpenContact={(projectTitle) => openContactModal('digital', projectTitle)}
+          />
+        </div>
+
+        {/* d) Section Contact (id="contact") avant le pied de page */}
+        <section
+          id="contact"
+          className="scroll-mt-18 border-t border-[var(--hairline)] bg-[var(--surface)]/45 py-16 sm:py-20"
+        >
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="rounded-[12px] border border-[var(--hairline)] bg-[var(--surface-elevated)] p-6 sm:p-10 shadow-[var(--card-shadow)] flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="space-y-3 max-w-xl">
+                <div className="text-[13px] font-medium text-[var(--accent)]">
+                  Contact direct
+                </div>
+                <h2 className="text-[28px] sm:text-[32px] font-light text-[var(--ink)] tracking-[-0.02em] leading-[1.15]">
+                  Me contacter
+                </h2>
+                <p className="text-[15px] text-[var(--muted)] leading-relaxed">
+                  Titulaire LPAE (ESGAE) · {PERSONAL_INFO.location} · {PERSONAL_INFO.driverLicense}. Disponible pour un stage de 3 à 6 mois en gestion, comptabilité, commerce ou recouvrement.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row sm:items-center gap-3 shrink-0">
+                <a
+                  href={quickLinksStage.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-secondary tnum"
+                >
+                  WhatsApp · {PERSONAL_INFO.phone1}
+                </a>
+                <a
+                  href={quickLinksStage.mailtoUrl}
+                  className="btn-secondary"
+                >
+                  E-mail
+                </a>
+                <button
+                  type="button"
+                  onClick={() => openContactModal(currentOrigin)}
+                  className="btn-primary group"
+                >
+                  <span>Écrire un message</span>
+                  <ChevronRight className="w-4 h-4 chevron-slide" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* Structured Stripe-Inspired Footer */}
+      {/* Structured Footer */}
       <footer className="border-t border-[var(--hairline)] bg-[var(--surface)] pt-14 pb-12 text-[13px] text-[var(--muted)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
 
@@ -270,10 +416,7 @@ export default function App() {
               <a
                 href="#home"
                 aria-label={`Accueil — ${PERSONAL_INFO.name}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavigate('stage', undefined, true);
-                }}
+                onClick={(e) => handleFooterAnchorClick(e, 'home', true)}
                 className="inline-flex items-center"
               >
                 <img
@@ -290,7 +433,7 @@ export default function App() {
               <div className="pt-1 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => openContactModal(activeTab)}
+                  onClick={() => openContactModal(currentOrigin)}
                   className="btn-primary !h-[40px] !px-4 !text-[13px] group"
                 >
                   <span>Me contacter</span>
@@ -313,40 +456,40 @@ export default function App() {
               </div>
               <ul className="space-y-2.5 text-[14px]">
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('stage', undefined, true)}
+                  <a
+                    href="#home"
+                    onClick={(e) => handleFooterAnchorClick(e, 'home', true)}
                     className="hover:text-[var(--ink)] transition-colors cursor-pointer"
                   >
                     Accueil
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('stage', 'a-propos')}
+                  <a
+                    href="#a-propos"
+                    onClick={(e) => handleFooterAnchorClick(e, 'a-propos')}
                     className="hover:text-[var(--ink)] transition-colors cursor-pointer"
                   >
                     Profil &amp; Objectif
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('stage', 'parcours')}
+                  <a
+                    href="#parcours"
+                    onClick={(e) => handleFooterAnchorClick(e, 'parcours')}
                     className="hover:text-[var(--ink)] transition-colors cursor-pointer"
                   >
                     Parcours
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('digital', 'projets')}
+                  <a
+                    href="#digital"
+                    onClick={(e) => handleFooterAnchorClick(e, 'digital')}
                     className="hover:text-[var(--ink)] transition-colors cursor-pointer"
                   >
                     Digital Web
-                  </button>
+                  </a>
                 </li>
               </ul>
             </div>
@@ -367,7 +510,7 @@ export default function App() {
                   </svg>
                   <span>
                     <a
-                      href={footerQuickLinks.whatsappUrl}
+                      href={quickLinksCurrent.whatsappUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="text-[var(--ink)] font-medium hover:text-[var(--accent)] transition-colors"
@@ -392,7 +535,7 @@ export default function App() {
                 <li className="flex items-center gap-2.5">
                   <Mail className="w-4 h-4 text-[var(--subtle)] shrink-0" aria-hidden="true" />
                   <a
-                    href={footerQuickLinks.mailtoUrl}
+                    href={quickLinksCurrent.mailtoUrl}
                     className="hover:text-[var(--ink)] transition-colors break-all"
                   >
                     {PERSONAL_INFO.email}
@@ -471,6 +614,7 @@ export default function App() {
         onAcceptAll={handleAcceptAllCookies}
         onRejectAll={handleRejectAllCookies}
         onOpenCustomize={() => setIsCookieModalOpen(true)}
+        onOpenCookiePolicy={() => openLegalDoc('cookies')}
       />
 
       <CookiePreferencesModal
@@ -478,6 +622,7 @@ export default function App() {
         currentPrefs={cookiePrefs}
         onClose={() => setIsCookieModalOpen(false)}
         onSave={handleSaveCustomCookies}
+        onOpenCookiePolicy={() => openLegalDoc('cookies')}
       />
 
       {/* Legal Modals (#confidentialite, #cgu, #cookies, #mentions-legales) */}

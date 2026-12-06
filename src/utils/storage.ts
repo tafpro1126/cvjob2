@@ -62,12 +62,66 @@ export function saveThemePreference(theme: 'light' | 'dark'): void {
   }
 }
 
-export function resolveInitialTab(search: string, _hash: string): 'stage' | 'digital' {
-  const params = new URLSearchParams(search || '');
-  if (params.get('tab') === 'digital') {
-    return 'digital';
+const VALID_SECTION_ANCHORS = new Set([
+  'home',
+  'stage',
+  'a-propos',
+  'competences',
+  'objectifs-stage',
+  'exemples',
+  'parcours',
+  'digital',
+  'passerelle',
+  'projets',
+  'devis',
+  'contact',
+]);
+
+/**
+ * La racine (« / », avec ou sans paramètres dont ?src=cv) ouvre toujours la Home en haut.
+ * Seule une ancre explicite valide dans le hash (#stage, #digital, #projets, #contact, etc.)
+ * déclenche un défilement vers la section correspondante.
+ */
+export function resolveInitialAnchor(_search: string, hash: string): string | null {
+  const cleanHash = (hash || '').replace(/^#/, '').trim().toLowerCase();
+  if (!cleanHash || cleanHash === 'home') {
+    return null;
   }
-  return 'stage';
+  return VALID_SECTION_ANCHORS.has(cleanHash) ? cleanHash : null;
+}
+
+export function hasCvVisitParam(search: string): boolean {
+  const params = new URLSearchParams(search || '');
+  return params.get('src') === 'cv';
+}
+
+export type ActiveNavSection = 'home' | 'stage' | 'digital' | 'contact';
+
+export interface SectionPosition {
+  id: ActiveNavSection;
+  top: number;
+}
+
+export function resolveActiveNavSection(
+  sections: SectionPosition[],
+  scrollY: number,
+  innerHeight: number,
+  scrollHeight: number,
+  headerOffset = 96
+): ActiveNavSection {
+  if (scrollY <= 40) {
+    return 'home';
+  }
+  if (scrollHeight > innerHeight && scrollY + innerHeight >= scrollHeight - 80) {
+    return 'contact';
+  }
+  let current: ActiveNavSection = 'home';
+  for (const sec of sections) {
+    if (sec.top <= headerOffset) {
+      current = sec.id;
+    }
+  }
+  return current;
 }
 
 export type LegalDocType = 'confidentialite' | 'cgu' | 'cookies' | 'mentions';
