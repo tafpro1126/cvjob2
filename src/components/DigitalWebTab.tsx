@@ -4,7 +4,7 @@ import {
   DIGITAL_PROJECTS_DATA,
   PERSONAL_INFO,
 } from '../data/portfolioData.ts';
-import { ChevronRight, ExternalLink, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
 import { Reveal } from './MotionPrimitives.tsx';
 import { buildContactMessage } from '../utils/contactMessages.ts';
 
@@ -15,9 +15,10 @@ type ProjectFilter = 'all' | 'automation' | 'ads' | 'web';
 
 interface DigitalWebTabProps {
   onOpenContact: (projectTitle?: string) => void;
+  onBackHome?: () => void;
 }
 
-export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
+export function DigitalWebTab({ onOpenContact, onBackHome }: DigitalWebTabProps) {
   const [selectedCategory, setSelectedCategory] = useState<ProjectFilter>('all');
   const [selectedProject, setSelectedProject] = useState<ProjectCase | null>(null);
   const [isMenuAfricaWorkflowOpen, setIsMenuAfricaWorkflowOpen] = useState<boolean>(false);
@@ -134,7 +135,22 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 space-y-24 lg:space-y-32">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20 lg:pt-14 lg:pb-24 space-y-20 lg:space-y-28">
+      {onBackHome && (
+        <div>
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              onBackHome();
+            }}
+            className="inline-flex items-center gap-2 text-[13.5px] font-medium text-[var(--muted)] hover:text-[var(--accent)] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Retour à l’accueil (Profil &amp; Stage)</span>
+          </a>
+        </div>
+      )}
 
       {/* SECTION 1 : AUTO-FORMATION NUMÉRIQUE */}
       <section id="passerelle" className="scroll-mt-18">

@@ -95,6 +95,8 @@ export function hasCvVisitParam(search: string): boolean {
   return params.get('src') === 'cv';
 }
 
+export type ActivePage = 'home' | 'digital';
+
 export type ActiveNavSection = 'home' | 'stage' | 'digital' | 'contact';
 
 export interface SectionPosition {
@@ -102,20 +104,32 @@ export interface SectionPosition {
   top: number;
 }
 
+const DIGITAL_ANCHORS = new Set(['digital', 'passerelle', 'projets', 'devis']);
+
+export function resolvePageForAnchor(
+  anchorId: string | null,
+  currentPage: ActivePage = 'home'
+): ActivePage {
+  if (!anchorId) return 'home';
+  if (anchorId === 'contact') return currentPage;
+  return DIGITAL_ANCHORS.has(anchorId) ? 'digital' : 'home';
+}
+
 export function resolveActiveNavSection(
   sections: SectionPosition[],
   scrollY: number,
   innerHeight: number,
   scrollHeight: number,
-  headerOffset = 96
+  headerOffset = 96,
+  defaultSection: ActiveNavSection = 'home'
 ): ActiveNavSection {
   if (scrollY <= 40) {
-    return 'home';
+    return defaultSection;
   }
   if (scrollHeight > innerHeight && scrollY + innerHeight >= scrollHeight - 80) {
     return 'contact';
   }
-  let current: ActiveNavSection = 'home';
+  let current: ActiveNavSection = defaultSection;
   for (const sec of sections) {
     if (sec.top <= headerOffset) {
       current = sec.id;

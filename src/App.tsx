@@ -1,4 +1,4 @@
-import { useEffect, useState, MouseEvent as ReactMouseEvent } from 'react';
+import { useEffect, useRef, useState, MouseEvent as ReactMouseEvent } from 'react';
 import { ActiveTab } from './types.ts';
 import { Header } from './components/Header.tsx';
 import { Hero } from './components/Hero.tsx';
@@ -10,6 +10,7 @@ import { LegalModal } from './components/LegalModals.tsx';
 import { PERSONAL_INFO } from './data/portfolioData.ts';
 import {
   ActiveNavSection,
+  ActivePage,
   CookiePreferences,
   LegalDocType,
   hasCvVisitParam,
@@ -18,6 +19,7 @@ import {
   resolveActiveNavSection,
   resolveInitialAnchor,
   resolveLegalHash,
+  resolvePageForAnchor,
   saveCookiePreferences,
   saveThemePreference,
 } from './utils/storage.ts';
@@ -49,6 +51,7 @@ function mapAnchorToNavSection(anchorId: string | null): ActiveNavSection {
 }
 
 export default function App() {
+  const [activePage, setActivePage] = useState<ActivePage>('home');
   const [activeNav, setActiveNav] = useState<ActiveNavSection>('home');
   const [isDark, setIsDark] = useState<boolean>(false);
 
@@ -60,7 +63,37 @@ export default function App() {
   const [showCookieBanner, setShowCookieBanner] = useState<boolean>(false);
   const [isCookieModalOpen, setIsCookieModalOpen] = useState<boolean>(false);
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
-  const [navScrollLockUntil, setNavScrollLockUntil] = useState<number>(0);
+
+  const navScrollLockUntilRef = useRef<number>(0);
+  const activePageRef = useRef<ActivePage>('home');
+  activePageRef.current = activePage;
+  const pendingScrollRef = useRef<{ anchor: string | null; instant: boolean } | null>(null);
+
+  const jumpToAnchorInstant = (anchorId: string) => {
+    const performJump = () => {
+      const el = document.getElementById(anchorId);
+      if (!el) return;
+      const htmlEl = document.documentElement;
+      const prevInlineBehavior = htmlEl.style.scrollBehavior;
+      htmlEl.style.scrollBehavior = 'auto';
+      const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 72;
+      const targetTop = Math.max(
+        0,
+        Math.round(el.getBoundingClientRect().top + window.scrollY - headerHeight)
+      );
+      window.scrollTo({ top: targetTop, behavior: 'instant' as ScrollBehavior });
+      window.requestAnimationFrame(() => {
+        htmlEl.style.scrollBehavior = prevInlineBehavior;
+      });
+    };
+
+    window.requestAnimationFrame(performJump);
+    window.setTimeout(performJump, 120);
+    window.setTimeout(performJump, 320);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(performJump).catch(() => {});
+    }
+  };
 
   useEffect(() => {
     // 1. Theme initialization (saved preference or automatic OS prefers-color-scheme)
@@ -87,32 +120,6 @@ export default function App() {
     }
 
     // 4. Initial route & explicit hash anchor handler
-    const jumpToAnchorInstant = (anchorId: string) => {
-      const performJump = () => {
-        const el = document.getElementById(anchorId);
-        if (!el) return;
-        const htmlEl = document.documentElement;
-        const prevInlineBehavior = htmlEl.style.scrollBehavior;
-        htmlEl.style.scrollBehavior = 'auto';
-        const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 72;
-        const targetTop = Math.max(
-          0,
-          Math.round(el.getBoundingClientRect().top + window.scrollY - headerHeight)
-        );
-        window.scrollTo({ top: targetTop, behavior: 'instant' as ScrollBehavior });
-        window.requestAnimationFrame(() => {
-          htmlEl.style.scrollBehavior = prevInlineBehavior;
-        });
-      };
-
-      window.requestAnimationFrame(performJump);
-      window.setTimeout(performJump, 120);
-      window.setTimeout(performJump, 320);
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(performJump).catch(() => {});
-      }
-    };
-
     const syncRoute = (isInitialLoad = false) => {
       const legalDoc = resolveLegalHash(window.location.hash);
       if (legalDoc) {
@@ -122,16 +129,36 @@ export default function App() {
 
       const targetAnchor = resolveInitialAnchor(window.location.search, window.location.hash);
       if (!targetAnchor) {
+        setActivePage('home');
         setActiveNav('home');
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
         return;
       }
 
+      const targetPage = resolvePageForAnchor(targetAnchor, activePageRef.current);
       const targetSection = mapAnchorToNavSection(targetAnchor);
-      setNavScrollLockUntil(Date.now() + 1400);
+      const isPageTop = targetAnchor === 'home' || targetAnchor === 'digital';
+      const useInstant = isInitialLoad || getScrollBehavior() === 'auto';
+
+      navScrollLockUntilRef.current = Date.now() + 1400;
       setActiveNav(targetSection);
 
-      if (isInitialLoad || getScrollBehavior() === 'auto') {
+      if (targetPage !== activePageRef.current) {
+        pendingScrollRef.current = {
+          anchor: isPageTop ? null : targetAnchor,
+          instant: isPageTop || useInstant,
+        };
+        setActivePage(targetPage);
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        return;
+      }
+
+      if (isPageTop) {
+        window.scrollTo({ top: 0, behavior: useInstant ? ('instant' as ScrollBehavior) : getScrollBehavior() });
+        return;
+      }
+
+      if (useInstant) {
         jumpToAnchorInstant(targetAnchor);
       } else {
         window.setTimeout(() => {
@@ -152,12 +179,38 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  // Scroll to pending anchor after switching between Home and Digital Web pages
+  useEffect(() => {
+    const pending = pendingScrollRef.current;
+    if (!pending) return;
+    pendingScrollRef.current = null;
+
+    if (!pending.anchor) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      return;
+    }
+
+    if (pending.instant) {
+      jumpToAnchorInstant(pending.anchor);
+    } else {
+      const anchor = pending.anchor;
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(anchor);
+        if (el) {
+          el.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
+        }
+      });
+    }
+  }, [activePage]);
+
   // Synchronize active navigation link with visible section via IntersectionObserver + boundary fallback
   useEffect(() => {
-    const sectionIds: ActiveNavSection[] = ['home', 'stage', 'digital', 'contact'];
+    const sectionIds: ActiveNavSection[] =
+      activePage === 'digital' ? ['digital', 'contact'] : ['home', 'stage', 'contact'];
+    const defaultSection: ActiveNavSection = activePage === 'digital' ? 'digital' : 'home';
 
     const updateActiveFromPositions = () => {
-      if (Date.now() < navScrollLockUntil) return;
+      if (Date.now() < navScrollLockUntilRef.current) return;
       const positions = sectionIds
         .map((id) => {
           const el = document.getElementById(id);
@@ -172,7 +225,8 @@ export default function App() {
         window.scrollY,
         window.innerHeight,
         document.documentElement.scrollHeight,
-        120
+        120,
+        defaultSection
       );
       setActiveNav((prev) => (prev === nextNav ? prev : nextNav));
     };
@@ -203,7 +257,7 @@ export default function App() {
       if (observer) observer.disconnect();
       window.removeEventListener('scroll', updateActiveFromPositions);
     };
-  }, [navScrollLockUntil]);
+  }, [activePage]);
 
   // Keep <link id="app-favicon"> synchronized with the active light/dark theme
   useEffect(() => {
@@ -223,25 +277,31 @@ export default function App() {
   };
 
   const handleNavigate = (sectionId: string, scrollToTop = false) => {
-    setNavScrollLockUntil(Date.now() + 1400);
+    navScrollLockUntilRef.current = Date.now() + 1400;
     const behavior = getScrollBehavior();
-
-    if (scrollToTop || sectionId === 'home') {
-      setActiveNav('home');
-      try {
-        window.history.replaceState(null, '', '#home');
-      } catch {
-        window.location.hash = '#home';
-      }
-      window.scrollTo({ top: 0, behavior });
-      return;
-    }
+    const targetPage = resolvePageForAnchor(sectionId, activePage);
+    const isPageTop = scrollToTop || sectionId === 'home' || sectionId === 'digital';
 
     setActiveNav(mapAnchorToNavSection(sectionId));
     try {
       window.history.replaceState(null, '', `#${sectionId}`);
     } catch {
       window.location.hash = `#${sectionId}`;
+    }
+
+    if (targetPage !== activePage) {
+      pendingScrollRef.current = {
+        anchor: isPageTop ? null : sectionId,
+        instant: isPageTop || behavior === 'auto',
+      };
+      setActivePage(targetPage);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      return;
+    }
+
+    if (isPageTop) {
+      window.scrollTo({ top: 0, behavior });
+      return;
     }
 
     const el = document.getElementById(sectionId);
@@ -295,8 +355,7 @@ export default function App() {
     setIsContactOpen(true);
   };
 
-  const currentOrigin = getSectionOrigin(activeNav);
-  const quickLinksStage = buildQuickContactLinks('stage');
+  const currentOrigin = activePage === 'digital' ? 'digital' : getSectionOrigin(activeNav);
   const quickLinksCurrent = buildQuickContactLinks(currentOrigin);
 
   const closeLegalDoc = () => {
@@ -320,46 +379,51 @@ export default function App() {
         onToggleTheme={toggleDarkMode}
       />
 
-      {/* Unified Single-Page Home */}
       <main className="flex-1">
-        {/* a) Hero */}
-        <Hero
-          onOpenContact={() => openContactModal('stage')}
-          onNavigate={handleNavigate}
-        />
+        {activePage === 'home' ? (
+          <>
+            {/* a) Hero */}
+            <Hero
+              onOpenContact={() => openContactModal('stage')}
+              onNavigate={handleNavigate}
+            />
 
-        {/* b) Section Profil & Stage (id="stage") */}
-        <div id="stage" className="scroll-mt-18 border-t border-[var(--hairline)]">
-          <ProfileStageTab onOpenContact={() => openContactModal('stage')} />
+            {/* b) Section Profil & Stage (id="stage") */}
+            <div id="stage" className="scroll-mt-18 border-t border-[var(--hairline)]">
+              <ProfileStageTab onOpenContact={() => openContactModal('stage')} />
 
-          {/* Transition courte entre Profil & Stage et Digital Web */}
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
-            <div className="rounded-[10px] border border-[var(--hairline)] bg-[var(--surface)]/75 px-6 py-6 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-[16px] sm:text-[17px] font-medium text-[var(--ink)]">
-                Et côté numérique…
-              </p>
-              <a
-                href="#digital"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavigate('digital');
-                }}
-                className="btn-secondary group self-start sm:self-auto"
-              >
-                <span>Voir mes projets numériques ↓</span>
-              </a>
+              {/* Lien vers la page Digital Web */}
+              <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
+                <div className="rounded-[10px] border border-[var(--hairline)] bg-[var(--surface)]/75 px-6 py-6 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <p className="text-[16px] sm:text-[17px] font-medium text-[var(--ink)]">
+                    Et côté numérique…
+                  </p>
+                  <a
+                    href="#digital"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavigate('digital');
+                    }}
+                    className="btn-secondary group self-start sm:self-auto"
+                  >
+                    <span>Ouvrir la page Digital Web</span>
+                    <ChevronRight className="w-4 h-4 chevron-slide" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
             </div>
+          </>
+        ) : (
+          /* Page dédiée Digital Web (hors de Home) */
+          <div id="digital" className="scroll-mt-18">
+            <DigitalWebTab
+              onOpenContact={(projectTitle) => openContactModal('digital', projectTitle)}
+              onBackHome={() => handleNavigate('home', true)}
+            />
           </div>
-        </div>
+        )}
 
-        {/* c) Section Digital Web (id="digital") */}
-        <div id="digital" className="scroll-mt-18 border-t border-[var(--hairline)]">
-          <DigitalWebTab
-            onOpenContact={(projectTitle) => openContactModal('digital', projectTitle)}
-          />
-        </div>
-
-        {/* d) Section Contact (id="contact") avant le pied de page */}
+        {/* Section Contact (id="contact") avant le pied de page */}
         <section
           id="contact"
           className="scroll-mt-18 border-t border-[var(--hairline)] bg-[var(--surface)]/45 py-16 sm:py-20"
@@ -380,7 +444,7 @@ export default function App() {
 
               <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row sm:items-center gap-3 shrink-0">
                 <a
-                  href={quickLinksStage.whatsappUrl}
+                  href={quickLinksCurrent.whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="btn-secondary tnum"
@@ -388,7 +452,7 @@ export default function App() {
                   WhatsApp · {PERSONAL_INFO.phone1}
                 </a>
                 <a
-                  href={quickLinksStage.mailtoUrl}
+                  href={quickLinksCurrent.mailtoUrl}
                   className="btn-secondary"
                 >
                   E-mail

@@ -4,6 +4,7 @@ import {
   resolveInitialAnchor,
   hasCvVisitParam,
   resolveActiveNavSection,
+  resolvePageForAnchor,
   resolveLegalHash,
   readCookiePreferences,
   saveCookiePreferences,
@@ -23,6 +24,19 @@ test('resolveInitialAnchor always lands at top of Home unless an explicit valid 
   assert.equal(resolveInitialAnchor('', '#section-inconnue'), null);
 });
 
+test('resolvePageForAnchor separates Home and Digital Web pages cleanly', () => {
+  assert.equal(resolvePageForAnchor(null), 'home');
+  assert.equal(resolvePageForAnchor('home'), 'home');
+  assert.equal(resolvePageForAnchor('stage'), 'home');
+  assert.equal(resolvePageForAnchor('parcours'), 'home');
+  assert.equal(resolvePageForAnchor('digital'), 'digital');
+  assert.equal(resolvePageForAnchor('passerelle'), 'digital');
+  assert.equal(resolvePageForAnchor('projets'), 'digital');
+  assert.equal(resolvePageForAnchor('devis'), 'digital');
+  assert.equal(resolvePageForAnchor('contact', 'home'), 'home');
+  assert.equal(resolvePageForAnchor('contact', 'digital'), 'digital');
+});
+
 test('hasCvVisitParam detects ?src=cv tracking parameter accurately', () => {
   assert.equal(hasCvVisitParam('?src=cv'), true);
   assert.equal(hasCvVisitParam('?foo=1&src=cv'), true);
@@ -31,42 +45,49 @@ test('hasCvVisitParam detects ?src=cv tracking parameter accurately', () => {
 });
 
 test('resolveActiveNavSection picks Home, Stage, Digital, or Contact accurately', () => {
-  const sections = [
+  const homeSections = [
     { id: 'home' as const, top: 0 },
     { id: 'stage' as const, top: 720 },
-    { id: 'digital' as const, top: 2900 },
-    { id: 'contact' as const, top: 4600 },
+    { id: 'contact' as const, top: 3200 },
   ];
-  assert.equal(resolveActiveNavSection(sections, 0, 900, 5000), 'home');
+  assert.equal(resolveActiveNavSection(homeSections, 0, 900, 4000, 96, 'home'), 'home');
   assert.equal(
     resolveActiveNavSection(
       [
         { id: 'home', top: -700 },
         { id: 'stage', top: 50 },
-        { id: 'digital', top: 2200 },
-        { id: 'contact', top: 3900 },
+        { id: 'contact', top: 2400 },
       ],
       750,
       900,
-      5000
+      4000,
+      96,
+      'home'
     ),
     'stage'
   );
+  assert.equal(resolveActiveNavSection(homeSections, 3300, 900, 4000, 96, 'home'), 'contact');
+
+  const digitalSections = [
+    { id: 'digital' as const, top: 0 },
+    { id: 'contact' as const, top: 1800 },
+  ];
+  assert.equal(resolveActiveNavSection(digitalSections, 0, 900, 2600, 96, 'digital'), 'digital');
   assert.equal(
     resolveActiveNavSection(
       [
-        { id: 'home', top: -2850 },
-        { id: 'stage', top: -2100 },
-        { id: 'digital', top: 40 },
-        { id: 'contact', top: 1750 },
+        { id: 'digital', top: -400 },
+        { id: 'contact', top: 1400 },
       ],
-      2900,
+      400,
       900,
-      5000
+      2600,
+      96,
+      'digital'
     ),
     'digital'
   );
-  assert.equal(resolveActiveNavSection(sections, 4100, 900, 5000), 'contact');
+  assert.equal(resolveActiveNavSection(digitalSections, 1800, 900, 2600, 96, 'digital'), 'contact');
 });
 
 test('resolveLegalHash maps legal anchor hashes accurately', () => {
