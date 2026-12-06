@@ -10,6 +10,7 @@ import { Reveal } from './MotionPrimitives.tsx';
 import { buildContactMessage } from '../utils/contactMessages.ts';
 
 const MenuAfricaWorkflowModal = lazy(() => import('./MenuAfricaWorkflowModal.tsx'));
+const FacebookAdsProjectModal = lazy(() => import('./FacebookAdsProjectModal.tsx'));
 
 type ProjectFilter = 'all' | 'automation' | 'ads' | 'web';
 
@@ -109,11 +110,14 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
   const [selectedCategory, setSelectedCategory] = useState<ProjectFilter>('all');
   const [selectedProject, setSelectedProject] = useState<ProjectCase | null>(null);
   const [isMenuAfricaWorkflowOpen, setIsMenuAfricaWorkflowOpen] = useState<boolean>(false);
+  const [isFacebookAdsOpen, setIsFacebookAdsOpen] = useState<boolean>(false);
   const [activeShotIdx, setActiveShotIdx] = useState<number>(0);
 
   const openProjectView = (project: ProjectCase) => {
     if (project.hasWorkflow) {
       setIsMenuAfricaWorkflowOpen(true);
+    } else if (project.hasFacebookAdsDetails) {
+      setIsFacebookAdsOpen(true);
     } else {
       setSelectedProject(project);
     }
@@ -509,22 +513,18 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
                           </div>
                         ) : (
                           <div className="w-28 h-36 rounded-[14px] bg-[#0A2540] text-white p-2.5 shadow-md flex flex-col justify-between">
-                            <div className="w-8 h-1 rounded-full bg-white/25 mx-auto" />
-                            {project.screenshots && project.screenshots.length > 0 ? (
-                              <div className="flex-1 my-2 rounded overflow-hidden border border-white/15 bg-slate-900">
+                            <div className="w-8 h-1 rounded-full bg-white/25 mx-auto shrink-0" />
+                            <div className="flex-1 my-2 rounded-[6px] overflow-hidden border border-white/15 bg-white">
+                              {project.screenshots && project.screenshots.length > 0 && (
                                 <img
                                   src={project.screenshots[0].src}
                                   alt={project.screenshots[0].alt}
                                   loading="lazy"
-                                  className="w-full h-full object-cover object-top"
+                                  className="w-full h-full object-cover object-[left_top] block"
                                 />
-                              </div>
-                            ) : (
-                              <div className="flex-1 my-2 rounded bg-white/10 border border-dashed border-white/25 flex items-center justify-center text-[10px] text-white/80">
-                                [IMAGE]
-                              </div>
-                            )}
-                            <div className="text-[9px] text-white/70 text-center">Mobile</div>
+                              )}
+                            </div>
+                            <div className="w-7 h-1 rounded-full bg-white/25 mx-auto shrink-0" />
                           </div>
                         )}
                       </div>
@@ -880,6 +880,29 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
         >
           <MenuAfricaWorkflowModal
             onClose={() => setIsMenuAfricaWorkflowOpen(false)}
+            onOpenContact={onOpenContact}
+          />
+        </Suspense>
+      )}
+
+      {/* LAZY-LOADED FACEBOOK ADS PROJECT 2 MODAL */}
+      {isFacebookAdsOpen && (
+        <Suspense
+          fallback={
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Chargement de la fiche Facebook Ads"
+            >
+              <div className="rounded-[10px] bg-[var(--surface-elevated)] border border-[var(--hairline)] px-6 py-4 text-[14px] text-[var(--ink)]">
+                Chargement de la fiche projet…
+              </div>
+            </div>
+          }
+        >
+          <FacebookAdsProjectModal
+            onClose={() => setIsFacebookAdsOpen(false)}
             onOpenContact={onOpenContact}
           />
         </Suspense>

@@ -49,6 +49,7 @@ export interface ProjectCase {
   demoUrl?: string;
   demoLabel?: string;
   hasWorkflow?: boolean;
+  hasFacebookAdsDetails?: boolean;
   transparencyNote?: string;
   svgPreview?: 'menuafrica-workflow';
 }

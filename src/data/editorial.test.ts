@@ -95,8 +95,8 @@ test('SKILL_CATEGORIES strictly use 1-3 tier visual levels (Notions / Bases / À
   }
 });
 
-test('DIGITAL_PROJECTS_DATA uses honest project badges and preserves all 4 projects including workflow and screenshot projects', () => {
-  assert.equal(DIGITAL_PROJECTS_DATA.length, 4);
+test('DIGITAL_PROJECTS_DATA uses honest project badges and preserves all 5 projects including workflow and screenshot projects', () => {
+  assert.equal(DIGITAL_PROJECTS_DATA.length, 5);
   for (const proj of DIGITAL_PROJECTS_DATA) {
     assert.ok(
       ['Projet réel', 'Démonstration', 'En développement', 'Projet réel · en développement'].includes(proj.badge),
@@ -111,6 +111,14 @@ test('DIGITAL_PROJECTS_DATA uses honest project badges and preserves all 4 proje
   assert.equal(workflowProject.svgPreview, 'menuafrica-workflow');
   assert.equal(workflowProject.screenshots, undefined);
 
+  const facebookAds = DIGITAL_PROJECTS_DATA.find((p) => p.id === 'projet-2');
+  assert.ok(facebookAds, 'Expected projet-2 project');
+  assert.equal(facebookAds.title, 'Projet 2 : première campagne Facebook Ads');
+  assert.equal(facebookAds.category, 'ads');
+  assert.equal(facebookAds.badge, 'Projet réel');
+  assert.equal(facebookAds.hasFacebookAdsDetails, true);
+  assert.equal(facebookAds.screenshots?.length, 1);
+
   const menuAfrica = DIGITAL_PROJECTS_DATA.find((p) => p.id === 'menuafrica');
   assert.ok(menuAfrica, 'Expected menuafrica project');
   assert.equal(menuAfrica.badge, 'En développement');
@@ -120,4 +128,10 @@ test('DIGITAL_PROJECTS_DATA uses honest project badges and preserves all 4 proje
   assert.ok(lukoloFinance, 'Expected lukolo-finance project');
   assert.equal(lukoloFinance.badge, 'En développement');
   assert.equal(lukoloFinance.screenshots?.length, 2);
+
+  const antigravityTracker = DIGITAL_PROJECTS_DATA.find((p) => p.id === 'antigravity-tracker');
+  assert.ok(antigravityTracker, 'Expected antigravity-tracker project');
+  assert.equal(antigravityTracker.category, 'web');
+  assert.equal(antigravityTracker.badge, 'Projet réel');
+  assert.equal(antigravityTracker.screenshots?.length, 2);
 });

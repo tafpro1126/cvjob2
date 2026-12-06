@@ -1,4 +1,5 @@
 import { TimelineEvent, SkillCategory, ProjectCase, ServiceOffering } from '../types.ts';
+import { FACEBOOK_ADS_PROJECT } from './projects/facebookAds.ts';
 
 export const PERSONAL_INFO = {
   name: 'Marion Moun',
@@ -354,16 +355,24 @@ export const DIGITAL_PROJECTS_DATA: ProjectCase[] = [
     transparencyNote: 'Conçu et construit par moi, en m’appuyant sur des outils modernes, dont l’IA.',
   },
   {
-    id: 'projet-2',
-    title: 'Projet 2 — Première campagne publicitaire Facebook Ads',
+    id: FACEBOOK_ADS_PROJECT.id,
+    title: FACEBOOK_ADS_PROJECT.title,
     category: 'ads',
-    categoryLabel: 'Publicité en ligne',
-    badge: 'Projet réel',
-    summary: 'Paramétrage d’une première campagne Facebook Ads avec visuels préparés sur Canva dans le cadre de mon auto-formation.',
-    workDone: 'Création des visuels sur Canva, rédaction des textes courts et configuration basique d’audience et de budget sur Facebook Ads.',
-    honestResult: 'Campagne diffusée mais sans résultats concluants ; utile pour identifier mes erreurs de ciblage et de suivi.',
-    stack: ['Facebook Ads', 'Canva', 'TikTok Ads (bases)'],
+    categoryLabel: FACEBOOK_ADS_PROJECT.category,
+    badge: FACEBOOK_ADS_PROJECT.badge,
+    summary: FACEBOOK_ADS_PROJECT.description,
+    workDone: FACEBOOK_ADS_PROJECT.intro,
+    honestResult:
+      'Test réalisé en novembre 2025 (2 $ facturés, 1 190 affichages, objectif conversions), sans résultat concluant.',
+    stack: FACEBOOK_ADS_PROJECT.tools,
     mockupType: 'mobile',
+    hasFacebookAdsDetails: true,
+    screenshots: [
+      {
+        src: FACEBOOK_ADS_PROJECT.cover.src,
+        alt: FACEBOOK_ADS_PROJECT.cover.alt,
+      },
+    ],
   },
   {
     id: 'menuafrica',
@@ -415,6 +424,34 @@ export const DIGITAL_PROJECTS_DATA: ProjectCase[] = [
         src: '/assets/aistudio/Capture_d__cran_2026-12-05_175318_4967e570.jpg',
         alt: 'Tableau de bord de gestion de trésorerie Lukolo Finance',
         caption: 'Tableau de bord (solde total, entrées, sorties)',
+      },
+    ],
+  },
+  {
+    id: 'antigravity-tracker',
+    title: 'Antigravity Tracker — Gestion centralisée de quotas',
+    category: 'web',
+    categoryLabel: 'Web · Suivi de quotas',
+    badge: 'Projet réel',
+    summary:
+      'Application web de gestion centralisée des quotas de différentes plateformes pour suivre la disponibilité et les renouvellements en temps réel.',
+    workDone:
+      'Conception de l’écran d’accueil et de connexion, ainsi que du tableau de bord de suivi des quotas (vue d’ensemble, taux de disponibilité, groupes épuisés et tableau récapitulatif).',
+    honestResult:
+      'Application web fonctionnelle avec interface d’authentification, jauge de capacité globale et tableau de suivi des quotas synchronisé.',
+    stack: ['Application web', 'Suivi de quotas', 'Firestore'],
+    mockupType: 'desktop',
+    screenshots: [
+      {
+        src: '/assets/aistudio/Capture_d__cran_2026-12-05_165346_0c3193b5.jpg',
+        alt: 'Écran d’accueil et de connexion Antigravity Tracker',
+        caption: 'Accueil & connexion Antigravity Tracker',
+        objectPosition: 'center',
+      },
+      {
+        src: '/assets/aistudio/Capture_d__cran_2026-12-06_021638_c25923d1.jpg',
+        alt: 'Tableau de bord de gestion centralisée des quotas Antigravity Tracker',
+        caption: 'Vue d’ensemble & suivi des quotas (32/32 disponibles)',
       },
     ],
   },
