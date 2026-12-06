@@ -39,7 +39,7 @@ export interface ProjectCase {
   title: string;
   category: 'automation' | 'ads' | 'web';
   categoryLabel: string;
-  badge: 'Projet réel' | 'Démonstration' | 'En développement';
+  badge: 'Projet réel' | 'Démonstration' | 'En développement' | 'Projet réel · en développement';
   summary: string;
   workDone: string;
   honestResult: string;
@@ -47,6 +47,10 @@ export interface ProjectCase {
   mockupType: 'desktop' | 'mobile';
   screenshots?: ProjectScreenshot[];
   demoUrl?: string;
+  demoLabel?: string;
+  hasWorkflow?: boolean;
+  transparencyNote?: string;
+  svgPreview?: 'menuafrica-workflow';
 }
 
 export interface ServiceOffering {

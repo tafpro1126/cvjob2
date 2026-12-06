@@ -95,14 +95,22 @@ test('SKILL_CATEGORIES strictly use 1-3 tier visual levels (Notions / Bases / À
   }
 });
 
-test('DIGITAL_PROJECTS_DATA uses honest project badges and includes MenuAfrica and Lukolo Finance screenshots', () => {
+test('DIGITAL_PROJECTS_DATA uses honest project badges and preserves all 4 projects including workflow and screenshot projects', () => {
   assert.equal(DIGITAL_PROJECTS_DATA.length, 4);
   for (const proj of DIGITAL_PROJECTS_DATA) {
     assert.ok(
-      ['Projet réel', 'Démonstration', 'En développement'].includes(proj.badge),
+      ['Projet réel', 'Démonstration', 'En développement', 'Projet réel · en développement'].includes(proj.badge),
       `Invalid badge for ${proj.id}`
     );
   }
+  const workflowProject = DIGITAL_PROJECTS_DATA.find((p) => p.id === 'menuafrica-workflow');
+  assert.ok(workflowProject, 'Expected menuafrica-workflow project');
+  assert.equal(workflowProject.category, 'automation');
+  assert.equal(workflowProject.badge, 'Projet réel · en développement');
+  assert.equal(workflowProject.hasWorkflow, true);
+  assert.equal(workflowProject.svgPreview, 'menuafrica-workflow');
+  assert.equal(workflowProject.screenshots, undefined);
+
   const menuAfrica = DIGITAL_PROJECTS_DATA.find((p) => p.id === 'menuafrica');
   assert.ok(menuAfrica, 'Expected menuafrica project');
   assert.equal(menuAfrica.badge, 'En développement');

@@ -334,16 +334,24 @@ export const TODAY_VS_STAGE = {
 
 export const DIGITAL_PROJECTS_DATA: ProjectCase[] = [
   {
-    id: 'projet-1',
-    title: 'Projet 1 — [À COMPLÉTER : Nom du projet n8n / Zapier]',
+    id: 'menuafrica-workflow',
+    title: 'MenuAfrica : du scan à la commande',
     category: 'automation',
-    categoryLabel: 'Automatisation',
-    badge: 'Démonstration',
-    summary: '[À COMPLÉTER : Courte description d’une automatisation simple reliant deux outils via n8n, Zapier ou une API.]',
-    workDone: '[À COMPLÉTER : Ce que j’ai configuré concrètement (déclencheur, webhook, envoi de notification).]',
-    honestResult: '[À COMPLÉTER : Résultat constaté en test ou apprentissage tiré.]',
-    stack: ['n8n', 'Zapier', 'API'],
-    mockupType: 'desktop',
+    categoryLabel: 'Automatisation · Workflow',
+    badge: 'Projet réel · en développement',
+    summary:
+      'Plateforme de menus digitaux pour restaurants : QR code, menu multilingue, assistant IA, commande et alerte WhatsApp.',
+    workDone:
+      'Architecture d’automatisation en 7 étapes (scan QR, menu adaptatif, langue & thème, Bibin AI, sélection, panier, alerte WhatsApp / caisse) et extension avis.',
+    honestResult:
+      'Projet en développement actif : les étapes socles sont en place, tandis que traduction, assistant IA, commande et paiement en ligne restent en cours ou prévus.',
+    stack: ['Next.js', 'React', 'Supabase', 'WhatsApp', 'HubRise'],
+    mockupType: 'mobile',
+    svgPreview: 'menuafrica-workflow',
+    hasWorkflow: true,
+    demoUrl: 'https://menuafrica.pages.dev/',
+    demoLabel: 'Voir l’exemple en ligne',
+    transparencyNote: 'Conçu et construit par moi, en m’appuyant sur des outils modernes, dont l’IA.',
   },
   {
     id: 'projet-2',

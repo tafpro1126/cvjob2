@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ProjectCase } from '../types.ts';
 import {
   DIGITAL_PROJECTS_DATA,
   SERVICES_DATA,
   PERSONAL_INFO,
 } from '../data/portfolioData.ts';
-import { Check, ChevronDown, ChevronRight, Send, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, ExternalLink, Send, X } from 'lucide-react';
 import { Reveal } from './MotionPrimitives.tsx';
 import { buildContactMessage } from '../utils/contactMessages.ts';
+
+const MenuAfricaWorkflowModal = lazy(() => import('./MenuAfricaWorkflowModal.tsx'));
 
 type ProjectFilter = 'all' | 'automation' | 'ads' | 'web';
 
@@ -106,7 +108,16 @@ interface DigitalWebTabProps {
 export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
   const [selectedCategory, setSelectedCategory] = useState<ProjectFilter>('all');
   const [selectedProject, setSelectedProject] = useState<ProjectCase | null>(null);
+  const [isMenuAfricaWorkflowOpen, setIsMenuAfricaWorkflowOpen] = useState<boolean>(false);
   const [activeShotIdx, setActiveShotIdx] = useState<number>(0);
+
+  const openProjectView = (project: ProjectCase) => {
+    if (project.hasWorkflow) {
+      setIsMenuAfricaWorkflowOpen(true);
+    } else {
+      setSelectedProject(project);
+    }
+  };
 
   const [quoteName, setQuoteName] = useState<string>('');
   const [quoteContact, setQuoteContact] = useState<string>('');
@@ -338,14 +349,122 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
               <article className="project-card overflow-hidden flex flex-col h-full">
                 <button
                   type="button"
-                  onClick={() => setSelectedProject(project)}
+                  onClick={() => openProjectView(project)}
                   className="text-left flex-1 flex flex-col justify-between cursor-pointer w-full group"
                 >
                   <div>
-                    {/* Device frame preview slot for real screenshot(s) */}
+                    {/* Device frame preview slot for SVG workflow illustration or real screenshot(s) */}
                     <div className="h-48 bg-[var(--surface)] overflow-hidden relative flex items-center justify-center p-4">
                       <div className="project-card-media w-full h-full flex items-center justify-center">
-                        {project.mockupType === 'desktop' ? (
+                        {project.svgPreview === 'menuafrica-workflow' ? (
+                          <div className="w-full max-w-[300px] h-full flex items-center justify-center">
+                            <svg
+                              viewBox="0 0 280 140"
+                              className="w-full h-full"
+                              role="img"
+                              aria-label="Illustration vectorielle du parcours MenuAfrica du QR code à la commande"
+                            >
+                              <rect
+                                x="12"
+                                y="10"
+                                width="74"
+                                height="120"
+                                rx="12"
+                                fill="var(--surface-elevated)"
+                                stroke="var(--hairline)"
+                                strokeWidth="1.5"
+                              />
+                              <rect x="38" y="16" width="22" height="3" rx="1.5" fill="var(--hairline)" />
+                              <rect x="20" y="26" width="58" height="32" rx="5" fill="#0A2540" />
+                              <rect x="26" y="32" width="14" height="14" rx="2" fill="#E87722" />
+                              <rect x="45" y="34" width="26" height="4" rx="1.5" fill="#FFFFFF" />
+                              <rect x="45" y="42" width="18" height="3" rx="1.5" fill="#FFFFFF" opacity="0.65" />
+                              <rect x="20" y="64" width="58" height="16" rx="4" fill="var(--surface)" />
+                              <rect x="25" y="70" width="32" height="4" rx="1.5" fill="var(--ink)" opacity="0.7" />
+                              <rect x="20" y="84" width="58" height="16" rx="4" fill="var(--surface)" />
+                              <rect x="25" y="90" width="26" height="4" rx="1.5" fill="var(--ink)" opacity="0.5" />
+                              <rect x="20" y="105" width="58" height="16" rx="4" fill="#E87722" />
+                              <text x="49" y="116" textAnchor="middle" fontSize="6.8" fontWeight="700" fill="#0A2540">
+                                Commander
+                              </text>
+
+                              <line
+                                x1="104"
+                                y1="34"
+                                x2="262"
+                                y2="34"
+                                stroke="var(--hairline)"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                              />
+                              <line
+                                x1="104"
+                                y1="34"
+                                x2="220"
+                                y2="34"
+                                stroke="#E87722"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                              />
+                              {[
+                                { x: 108, label: 'QR', active: true },
+                                { x: 158, label: 'Menu', active: true },
+                                { x: 208, label: 'IA', active: true },
+                                { x: 258, label: 'WA', active: false },
+                              ].map((node) => (
+                                <g key={node.label}>
+                                  <circle
+                                    cx={node.x}
+                                    cy="34"
+                                    r="9"
+                                    fill={node.active ? '#E87722' : 'var(--surface-elevated)'}
+                                    stroke={node.active ? '#E87722' : 'var(--hairline)'}
+                                    strokeWidth="1.5"
+                                  />
+                                  <text
+                                    x={node.x}
+                                    y="36.5"
+                                    textAnchor="middle"
+                                    fontSize="6.5"
+                                    fontWeight="700"
+                                    fill={node.active ? '#0A2540' : 'var(--muted)'}
+                                  >
+                                    {node.label}
+                                  </text>
+                                </g>
+                              ))}
+
+                              <rect
+                                x="102"
+                                y="56"
+                                width="166"
+                                height="66"
+                                rx="8"
+                                fill="var(--surface-elevated)"
+                                stroke="var(--hairline)"
+                                strokeWidth="1.2"
+                              />
+                              <text x="114" y="74" fontSize="8.5" fontWeight="600" fill="var(--ink)">
+                                Schéma interactif · 7 étapes
+                              </text>
+                              <text x="114" y="88" fontSize="7.3" fill="var(--muted)">
+                                Scan → Menu → Langue → Bibin AI
+                              </text>
+                              <text x="114" y="100" fontSize="7.3" fill="var(--muted)">
+                                → Plat → Panier → WhatsApp / Caisse
+                              </text>
+                              <text
+                                x="114"
+                                y="113"
+                                fontSize="7"
+                                fontWeight="600"
+                                className="fill-[#B85108] dark:fill-[#FF9E57]"
+                              >
+                                Cliquer pour explorer le flux
+                              </text>
+                            </svg>
+                          </div>
+                        ) : project.mockupType === 'desktop' ? (
                           <div className="w-full max-w-[275px] rounded-[8px] bg-[#0A2540] text-white p-2.5 shadow-md space-y-2">
                             <div className="flex items-center justify-between text-[10px] text-white/75 px-0.5">
                               <span className="inline-flex items-center gap-1">
@@ -434,20 +553,21 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
                 <div className="px-6 pb-5 pt-4 border-t border-[var(--hairline)] flex flex-wrap items-center justify-between gap-2 text-[14px] font-medium">
                   <button
                     type="button"
-                    onClick={() => setSelectedProject(project)}
-                    className="inline-flex items-center gap-1.5 text-[var(--accent)] hover:underline cursor-pointer"
+                    onClick={() => openProjectView(project)}
+                    className="inline-flex items-center gap-1.5 text-[var(--accent)] hover:underline cursor-pointer min-h-[44px]"
                   >
-                    <span>Voir les détails</span>
+                    <span>{project.hasWorkflow ? 'Ouvrir le schéma interactif' : 'Voir les détails'}</span>
                     <ChevronRight className="w-4 h-4 chevron-slide" aria-hidden="true" />
                   </button>
                   {project.demoUrl && (
                     <a
                       href={project.demoUrl}
                       target="_blank"
-                      rel="noreferrer"
-                      className="text-[12.5px] font-normal text-[var(--muted)] hover:text-[var(--accent)] underline underline-offset-2 truncate max-w-[210px]"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[12.5px] font-normal text-[var(--muted)] hover:text-[var(--accent)] underline underline-offset-2 truncate max-w-[210px] min-h-[44px]"
                     >
-                      {project.demoUrl}
+                      <span>{project.demoLabel || project.demoUrl}</span>
+                      {project.demoLabel && <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />}
                     </a>
                   )}
                 </div>
@@ -740,6 +860,29 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
             </div>
           </div>
         </div>
+      )}
+
+      {/* LAZY-LOADED MENUAFRICA INTERACTIVE WORKFLOW MODAL */}
+      {isMenuAfricaWorkflowOpen && (
+        <Suspense
+          fallback={
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Chargement du schéma MenuAfrica"
+            >
+              <div className="rounded-[10px] bg-[var(--surface-elevated)] border border-[var(--hairline)] px-6 py-4 text-[14px] text-[var(--ink)]">
+                Chargement du schéma interactif MenuAfrica…
+              </div>
+            </div>
+          }
+        >
+          <MenuAfricaWorkflowModal
+            onClose={() => setIsMenuAfricaWorkflowOpen(false)}
+            onOpenContact={onOpenContact}
+          />
+        </Suspense>
       )}
 
     </div>
