@@ -126,7 +126,7 @@ export function Hero({ onOpenContact, onNavigate }: HeroProps) {
             </div>
 
             <p className="hero-sub-enter text-[18px] sm:text-[20px] font-normal text-[var(--muted)] leading-[1.55] max-w-2xl">
-              Je m’appelle Marion Moun. Titulaire d’une Licence Professionnelle en Administration des Entreprises (LPAE) à l’ESGAE à Brazzaville après deux ans en gestion à l’Université Libre du Congo, je cherche un stage de 3 à 6 mois pour apprendre sur le terrain et me rendre utile rapidement.
+              Je m’appelle Glory Marion MOUNDONGO, et je travaille sous le nom de Valry Moun pour mes projets numériques. Après deux ans en gestion à l’Université Libre du Congo, j’ai obtenu ma Licence Professionnelle en Administration des Entreprises (LPAE) à l’ESGAE, à Brazzaville. Je cherche un stage de 3 à 6 mois pour apprendre sur le terrain et me rendre utile rapidement.
             </p>
 
             {/* Carrousel horizontal des repères de parcours */}
