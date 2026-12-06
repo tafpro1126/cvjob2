@@ -6,9 +6,8 @@ import {
   buildQuickContactLinks,
   ContactChannel,
   getOriginLabel,
-  getTopicsForOrigin,
 } from '../utils/contactMessages.ts';
-import { Check, ChevronRight, Copy, Mail, MessageCircle, Phone, Send, X } from 'lucide-react';
+import { Check, ChevronRight, Copy, Mail, MessageCircle, Phone, X } from 'lucide-react';
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -18,26 +17,19 @@ interface ContactModalProps {
 }
 
 export function ContactModal({ isOpen, origin, initialProjectTitle, onClose }: ContactModalProps) {
-  const topics = getTopicsForOrigin(origin);
   const originLabel = getOriginLabel(origin);
 
   const [copied, setCopied] = useState(false);
   const [senderName, setSenderName] = useState('');
   const [senderContact, setSenderContact] = useState('');
-  const [topic, setTopic] = useState<string>(topics[0]);
+  const [topic, setTopic] = useState<string>('');
   const [message, setMessage] = useState('');
-  const [isSending, setIsSending] = useState(false);
-  const [sendError, setSendError] = useState('');
-  const [sendSuccess, setSendSuccess] = useState('');
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
-    const nextTopics = getTopicsForOrigin(origin);
-    setTopic(origin === 'digital' && initialProjectTitle ? nextTopics[1] : nextTopics[0]);
-    setSendError('');
-    setSendSuccess('');
+    setTopic('');
   }, [isOpen, origin, initialProjectTitle]);
 
   useEffect(() => {
@@ -108,7 +100,6 @@ export function ContactModal({ isOpen, origin, initialProjectTitle, onClose }: C
   });
 
   const recordChannelDispatch = (channel: ContactChannel) => {
-    setSendError('');
     fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -125,47 +116,6 @@ export function ContactModal({ isOpen, origin, initialProjectTitle, onClose }: C
     }).catch(() => {
       // Ne bloque jamais l’ouverture de WhatsApp ou du client e-mail
     });
-  };
-
-  const handleDirectSubmit = async () => {
-    if (!senderName.trim() || !senderContact.trim()) {
-      setSendError('Merci d’indiquer votre nom et un moyen de vous répondre (téléphone, WhatsApp ou e-mail).');
-      setSendSuccess('');
-      return;
-    }
-
-    setIsSending(true);
-    setSendError('');
-    setSendSuccess('');
-
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          origin,
-          channel: 'direct',
-          requireContact: true,
-          senderName,
-          senderContact,
-          topic,
-          projectTitle: origin === 'digital' ? initialProjectTitle : undefined,
-          message,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setSendError(data?.error || 'Impossible d’enregistrer votre demande pour le moment.');
-        return;
-      }
-      setSendSuccess(
-        `Votre demande (${originLabel}) a bien été transmise et enregistrée (réf. ${data.id}). Vous pouvez aussi ouvrir WhatsApp ou votre messagerie ci-dessous.`
-      );
-    } catch {
-      setSendError('Connexion au serveur indisponible. Vous pouvez envoyer directement via WhatsApp ou e-mail.');
-    } finally {
-      setIsSending(false);
-    }
   };
 
   return (
@@ -290,10 +240,7 @@ export function ContactModal({ isOpen, origin, initialProjectTitle, onClose }: C
                 id="contact-name"
                 type="text"
                 value={senderName}
-                onChange={(e) => {
-                  setSenderName(e.target.value);
-                  if (sendError) setSendError('');
-                }}
+                onChange={(e) => setSenderName(e.target.value)}
                 placeholder="Nom et prénom"
                 className="w-full h-[44px] px-3.5 rounded-[6px] bg-[var(--surface)] border border-[var(--hairline)] text-[14px] text-[var(--ink)] placeholder:text-[var(--subtle)]"
               />
@@ -307,36 +254,24 @@ export function ContactModal({ isOpen, origin, initialProjectTitle, onClose }: C
                 id="contact-reply"
                 type="text"
                 value={senderContact}
-                onChange={(e) => {
-                  setSenderContact(e.target.value);
-                  if (sendError) setSendError('');
-                }}
+                onChange={(e) => setSenderContact(e.target.value)}
                 placeholder="Pour vous répondre"
                 className="w-full h-[44px] px-3.5 rounded-[6px] bg-[var(--surface)] border border-[var(--hairline)] text-[14px] text-[var(--ink)] placeholder:text-[var(--subtle)]"
               />
             </div>
 
-            <div className="sm:col-span-2 space-y-2">
-              <div className="text-[13px] font-medium text-[var(--ink)]">Objet de votre message</div>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Objet du message">
-                {topics.map((item) => {
-                  const selected = topic === item;
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setTopic(item)}
-                      className={`h-[40px] px-3.5 rounded-[6px] text-[13px] font-medium cursor-pointer transition-colors ${
-                        selected
-                          ? 'bg-[var(--accent)] text-white'
-                          : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--hairline)]'
-                      }`}
-                    >
-                      {item}
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="contact-topic" className="block text-[13px] font-medium text-[var(--ink)] mb-1">
+                Objet de votre message
+              </label>
+              <input
+                id="contact-topic"
+                type="text"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder="Saisissez librement l’objet de votre message"
+                className="w-full h-[44px] px-3.5 rounded-[6px] bg-[var(--surface)] border border-[var(--hairline)] text-[14px] text-[var(--ink)] placeholder:text-[var(--subtle)]"
+              />
             </div>
 
             <div className="sm:col-span-2">
@@ -357,30 +292,9 @@ export function ContactModal({ isOpen, origin, initialProjectTitle, onClose }: C
               />
             </div>
           </div>
-
-          {sendError && (
-            <p role="alert" className="text-[13px] font-medium text-red-600 dark:text-red-400">
-              {sendError}
-            </p>
-          )}
-
-          {sendSuccess && (
-            <p role="status" className="text-[13px] font-medium text-emerald-700 dark:text-emerald-400">
-              {sendSuccess}
-            </p>
-          )}
         </div>
 
         <div className="pt-4 border-t border-[var(--hairline)] flex flex-wrap items-center justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={handleDirectSubmit}
-            disabled={isSending}
-            className="btn-secondary !h-[42px] !px-4 !text-[14px] gap-1.5"
-          >
-            <Send className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{isSending ? 'Envoi...' : 'Envoyer ici'}</span>
-          </button>
           <a
             href={builtMessage.mailtoUrl}
             onClick={() => recordChannelDispatch('email')}

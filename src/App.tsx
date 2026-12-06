@@ -408,7 +408,7 @@ export default function App() {
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="text-[var(--subtle)]">
-              © 2026 {PERSONAL_INFO.name} · Édition : {PERSONAL_INFO.legalEditorName} · Hébergeur : Cloudflare, Inc.
+              © 2026 {PERSONAL_INFO.legalEditorName} · Hébergeur : Cloudflare, Inc.
             </div>
 
             <nav aria-label="Liens légaux et confidentialité" className="flex flex-wrap items-center gap-x-6 gap-y-2">

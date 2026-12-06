@@ -38,14 +38,14 @@ function SkillDots({ tier, label }: { tier: SkillLevelTier; label: string }) {
           />
         ))}
       </span>
-      <span className="text-[12.5px] text-[var(--muted)] w-[54px] text-right">{label}</span>
+      <span className="text-[12.5px] text-[var(--muted)] min-w-[56px] whitespace-nowrap text-right">{label}</span>
     </span>
   );
 }
 
 export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
   const [timelineFilter, setTimelineFilter] = useState<'all' | 'education' | 'experience' | 'workshop'>('all');
-  const [activeProof, setActiveProof] = useState<'recouvrement' | 'commerce' | 'tresorerie' | 'management'>('recouvrement');
+  const [activeProof, setActiveProof] = useState<'recouvrement' | 'commerce' | 'comptabilite' | 'management'>('recouvrement');
   const [expandedSkill, setExpandedSkill] = useState<string | null>(
     'Déclarations annuelles des salaires (DAS 1 & 2)'
   );
@@ -55,6 +55,8 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
 
   const [funnelLeads, setFunnelLeads] = useState<number>(120);
   const [funnelTicket, setFunnelTicket] = useState<number>(350000);
+  const [accountingScenario, setAccountingScenario] = useState<'standard' | 'prudent'>('standard');
+  const [completedTasks, setCompletedTasks] = useState<string[]>(['m1', 'm2']);
 
   const dynamicInvoices = SAMPLE_INVOICES_DEMO.map((inv, idx) => {
     if (idx === 1 && recoveryBonus > 0) {
@@ -68,14 +70,30 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
 
   const agingReport = calculateAgingReport(dynamicInvoices, '2026-11-12');
   const funnelData = calculateCommercialFunnel(funnelLeads, 45, 60, 40, funnelTicket);
-  const treasurySim = simulateTreasury(1500000, [
-    { month: 'Mois 1', inflow: 4200000, outflow: 3600000 },
-    { month: 'Mois 2', inflow: 3800000, outflow: 3900000 },
-    { month: 'Mois 3', inflow: 5100000, outflow: 4200000 },
-    { month: 'Mois 4', inflow: 4600000, outflow: 4100000 },
-    { month: 'Mois 5', inflow: 5800000, outflow: 4400000 },
-    { month: 'Mois 6', inflow: 6200000, outflow: 4700000 },
-  ]);
+  const qualifiedRateActual =
+    funnelData.prospects > 0 ? Number(((funnelData.qualified / funnelData.prospects) * 100).toFixed(1)) : 0;
+  const pitchedRateActual =
+    funnelData.prospects > 0 ? Number(((funnelData.pitched / funnelData.prospects) * 100).toFixed(1)) : 0;
+
+  const accountingMonths =
+    accountingScenario === 'standard'
+      ? [
+          { month: 'Mois 1', inflow: 4200000, outflow: 3600000 },
+          { month: 'Mois 2', inflow: 3800000, outflow: 3900000 },
+          { month: 'Mois 3', inflow: 5100000, outflow: 4200000 },
+          { month: 'Mois 4', inflow: 4600000, outflow: 4100000 },
+          { month: 'Mois 5', inflow: 5800000, outflow: 4400000 },
+          { month: 'Mois 6', inflow: 6200000, outflow: 4700000 },
+        ]
+      : [
+          { month: 'Mois 1', inflow: 3400000, outflow: 3800000 },
+          { month: 'Mois 2', inflow: 3100000, outflow: 4300000 },
+          { month: 'Mois 3', inflow: 4200000, outflow: 3900000 },
+          { month: 'Mois 4', inflow: 4400000, outflow: 3900000 },
+          { month: 'Mois 5', inflow: 4900000, outflow: 4100000 },
+          { month: 'Mois 6', inflow: 5200000, outflow: 4200000 },
+        ];
+  const treasurySim = simulateTreasury(1500000, accountingMonths);
 
   const currentDunningInfo = getDunningStage(selectedDunningStage);
 
@@ -153,48 +171,54 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
       {/* SECTION 2 : COMPÉTENCES HONNÊTES (●○○ Notions / ●●○ Bases / ●●● À l'aise) */}
       <section id="competences" className="scroll-mt-24 pt-16 border-t border-[var(--hairline)]">
         <Reveal>
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-            <div className="max-w-2xl space-y-2">
+          <div className="space-y-6 mb-12">
+            <div className="max-w-2xl space-y-2.5">
               <div className="text-[13px] font-medium text-[var(--accent)]">
                 Compétences
               </div>
-              <h2 className="text-[28px] sm:text-[34px] font-light text-[var(--ink)] tracking-[-0.02em] leading-[1.15]">
+              <h2 className="text-[28px] sm:text-[34px] font-light text-[var(--ink)] tracking-[-0.02em] leading-[1.15] text-balance">
                 Mes bases, et ce que je viens apprendre.
               </h2>
-              <p className="text-[15px] text-[var(--muted)]">
+              <p className="text-[15px] text-[var(--muted)] leading-relaxed">
                 Je suis au début de mon parcours professionnel. Voici ce que j’ai déjà vu ou pratiqué, avec l’aide dont j’ai bénéficié.
               </p>
             </div>
 
-            {/* Légende visuelle des 3 segments */}
+            {/* Légende visuelle équilibrée sur 3 colonnes */}
             <div
               aria-label="Légende des niveaux"
-              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] text-[var(--muted)] py-2.5 px-3.5 rounded-[6px] bg-[var(--surface)] shrink-0"
+              className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 sm:px-5 rounded-[8px] bg-[var(--surface)] border border-[var(--hairline)] text-[13px] text-[var(--muted)]"
             >
-              <span className="inline-flex items-center gap-2">
-                <span className="inline-flex gap-1" aria-hidden="true">
+              <div className="flex items-start gap-2.5">
+                <span className="inline-flex gap-1 mt-1.5 shrink-0" aria-hidden="true">
                   <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                   <span className="w-2 h-2 rounded-full border border-[var(--subtle)]/50" />
                   <span className="w-2 h-2 rounded-full border border-[var(--subtle)]/50" />
                 </span>
-                <span><strong className="font-medium text-[var(--ink)]">Notions</strong> (appris, jamais fait)</span>
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <span className="inline-flex gap-1" aria-hidden="true">
+                <span>
+                  <strong className="font-medium text-[var(--ink)]">Notions</strong> — Appris en cours, jamais mis en pratique
+                </span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <span className="inline-flex gap-1 mt-1.5 shrink-0" aria-hidden="true">
                   <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                   <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                   <span className="w-2 h-2 rounded-full border border-[var(--subtle)]/50" />
                 </span>
-                <span><strong className="font-medium text-[var(--ink)]">Bases</strong> (connu un peu, pratiqué sur de petits exercices ou avec de l’aide)</span>
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <span className="inline-flex gap-1" aria-hidden="true">
+                <span>
+                  <strong className="font-medium text-[var(--ink)]">Bases</strong> — Pratiqué sur de petits exercices ou avec de l’aide
+                </span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <span className="inline-flex gap-1 mt-1.5 shrink-0" aria-hidden="true">
                   <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                   <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                   <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
                 </span>
-                <span><strong className="font-medium text-[var(--ink)]">À l’aise</strong> (fait seule, sans aide)</span>
-              </span>
+                <span>
+                  <strong className="font-medium text-[var(--ink)]">À l’aise</strong> — Réalisé seule, sans aide
+                </span>
+              </div>
             </div>
           </div>
         </Reveal>
@@ -300,8 +324,8 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
       {/* SECTION 4 : PREUVES VISUELLES INTERACTIVES (EXEMPLES FICTIFS) */}
       <section id="exemples" className="scroll-mt-24 pt-16 border-t border-[var(--hairline)]">
         <Reveal>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-            <div className="max-w-2xl space-y-2">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+            <div className="max-w-xl space-y-2">
               <div className="text-[13px] font-medium text-[var(--accent)]">
                 Maquettes d’entraînement · Exemple illustratif, données fictives
               </div>
@@ -313,11 +337,11 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6 border-b border-[var(--hairline)]" role="tablist" aria-label="Exemples métiers">
+            <div className="flex items-center gap-4 sm:gap-5 border-b border-[var(--hairline)] shrink-0 overflow-x-auto max-w-full sm:flex-nowrap" role="tablist" aria-label="Exemples métiers">
               {[
                 { id: 'recouvrement', label: 'Recouvrement' },
                 { id: 'commerce', label: 'Commerce' },
-                { id: 'tresorerie', label: 'Trésorerie' },
+                { id: 'comptabilite', label: 'Comptabilité' },
                 { id: 'management', label: 'Management' },
               ].map((tab) => {
                 const isActive = activeProof === tab.id;
@@ -474,6 +498,7 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
                     <button
                       key={s.days}
                       type="button"
+                      aria-pressed={selectedDunningStage === s.days}
                       onClick={() => setSelectedDunningStage(s.days)}
                       className={`h-[44px] px-4 rounded-[6px] text-[14px] font-medium cursor-pointer transition-colors tnum ${
                         selectedDunningStage === s.days
@@ -545,9 +570,9 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
 
             <div className="divide-y divide-[var(--hairline)] border-b border-[var(--hairline)]">
               {[
-                { label: '1. Prospects contactés', count: funnelData.prospects, rate: '100%' },
-                { label: '2. Contacts qualifiés', count: funnelData.qualified, rate: '45%' },
-                { label: '3. Rendez-vous & devis remis', count: funnelData.pitched, rate: '27%' },
+                { label: '1. Prospects contactés', count: `${funnelData.prospects} prospects`, rate: '100%' },
+                { label: '2. Contacts qualifiés', count: `${funnelData.qualified} contacts`, rate: `${qualifiedRateActual}%` },
+                { label: '3. Rendez-vous & devis remis', count: `${funnelData.pitched} devis`, rate: `${pitchedRateActual}%` },
                 { label: '4. Contrats conclus', count: `${funnelData.deals} ventes`, rate: `${funnelData.overallConversionRate}%` },
               ].map((row, idx) => (
                 <div key={idx} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[15px]">
@@ -573,25 +598,75 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
           </div>
         )}
 
-        {/* Sub-view 3: Trésorerie */}
-        {activeProof === 'tresorerie' && (
+        {/* Sub-view 3: Comptabilité */}
+        {activeProof === 'comptabilite' && (
           <div className="space-y-6">
-            <div className="space-y-1">
-              <h3 className="text-[18px] font-medium text-[var(--ink)]">
-                Tableau d’exemple : suivi de trésorerie
-              </h3>
-              <p className="text-[14px] text-[var(--muted)]">
-                Notions de suivi des encaissements et décaissements (base fictive de départ : <span className="tnum">1 500 000 FCFA</span>).
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h3 className="text-[18px] font-medium text-[var(--ink)]">
+                  Tableau d’exemple : suivi comptable et de trésorerie
+                </h3>
+                <p className="text-[14px] text-[var(--muted)]">
+                  Notions de suivi des encaissements et décaissements (base fictive de départ : <span className="tnum">1 500 000 FCFA</span>).
+                </p>
+              </div>
+              <div className="inline-flex items-center gap-1 p-1 rounded-[6px] bg-[var(--surface)] border border-[var(--hairline)] text-[13px]">
+                <button
+                  type="button"
+                  aria-pressed={accountingScenario === 'standard'}
+                  onClick={() => setAccountingScenario('standard')}
+                  className={`px-3 py-1.5 rounded-[4px] font-medium cursor-pointer transition-colors ${
+                    accountingScenario === 'standard'
+                      ? 'bg-[var(--surface-elevated)] text-[var(--ink)] shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  Scénario équilibré
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={accountingScenario === 'prudent'}
+                  onClick={() => setAccountingScenario('prudent')}
+                  className={`px-3 py-1.5 rounded-[4px] font-medium cursor-pointer transition-colors ${
+                    accountingScenario === 'prudent'
+                      ? 'bg-[var(--surface-elevated)] text-[var(--ink)] shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  Tension de trésorerie
+                </button>
+              </div>
             </div>
 
-            <div className="overflow-x-auto border-y border-[var(--hairline)]">
-              <table className="w-full min-w-[520px] text-left text-[14px]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-4 border-y border-[var(--hairline)]">
+              <div>
+                <div className="text-[13px] text-[var(--subtle)]">Total encaissements (6 mois)</div>
+                <div className="text-[22px] font-light text-[var(--ink)] mt-1 tnum">
+                  +{formatFCFA(treasurySim.totalInflow)}
+                </div>
+              </div>
+              <div>
+                <div className="text-[13px] text-[var(--subtle)]">Total décaissements (6 mois)</div>
+                <div className="text-[22px] font-light text-[var(--ink)] mt-1 tnum">
+                  -{formatFCFA(treasurySim.totalOutflow)}
+                </div>
+              </div>
+              <div>
+                <div className="text-[13px] text-[var(--subtle)]">Solde final cumulé</div>
+                <div className="text-[22px] font-light text-[var(--accent)] mt-1 tnum">
+                  {formatFCFA(treasurySim.finalBalance)}
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto border-b border-[var(--hairline)]">
+              <table className="w-full min-w-[600px] text-left text-[14px]">
                 <thead>
                   <tr className="border-b border-[var(--hairline)] text-[var(--subtle)]">
                     <th className="py-3 px-2 font-medium">Période</th>
                     <th className="py-3 px-2 font-medium">Encaissements</th>
                     <th className="py-3 px-2 font-medium">Décaissements</th>
+                    <th className="py-3 px-2 font-medium">Variation nette</th>
                     <th className="py-3 px-2 font-medium text-right">Solde fin de mois</th>
                   </tr>
                 </thead>
@@ -601,8 +676,20 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
                       <td className="py-3 px-2 text-[var(--ink)]">{m.month}</td>
                       <td className="py-3 px-2 text-[var(--muted)]">+{formatFCFA(m.inflow)}</td>
                       <td className="py-3 px-2 text-[var(--muted)]">-{formatFCFA(m.outflow)}</td>
-                      <td className="py-3 px-2 text-right font-medium text-[var(--ink)]">
+                      <td
+                        className={`py-3 px-2 font-medium ${
+                          m.net < 0 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'
+                        }`}
+                      >
+                        {m.net >= 0 ? `+${formatFCFA(m.net)}` : formatFCFA(m.net)}
+                      </td>
+                      <td
+                        className={`py-3 px-2 text-right font-medium ${
+                          m.isNegative ? 'text-red-600 dark:text-red-400' : 'text-[var(--ink)]'
+                        }`}
+                      >
                         {formatFCFA(m.endingBalance)}
+                        {m.isNegative && <span className="ml-2 text-[12px]">(Déficit)</span>}
                       </td>
                     </tr>
                   ))}
@@ -619,13 +706,18 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
         {/* Sub-view 4: Management */}
         {activeProof === 'management' && (
           <div className="space-y-6">
-            <div className="space-y-1">
-              <h3 className="text-[18px] font-medium text-[var(--ink)]">
-                Exemple d’organisation hebdomadaire
-              </h3>
-              <p className="text-[14px] text-[var(--muted)]">
-                Méthode simple de priorisation pour garder des dossiers propres au quotidien.
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h3 className="text-[18px] font-medium text-[var(--ink)]">
+                  Exemple d’organisation hebdomadaire
+                </h3>
+                <p className="text-[14px] text-[var(--muted)]">
+                  Méthode simple de priorisation pour garder des dossiers propres au quotidien.
+                </p>
+              </div>
+              <div className="text-[13px] font-medium text-[var(--accent)] tnum">
+                {completedTasks.length} / 6 points vérifiés
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10 pt-4 border-t border-[var(--hairline)]">
@@ -633,20 +725,66 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
                 <h4 className="text-[15px] font-medium text-[var(--ink)]">
                   Priorités du matin
                 </h4>
-                <ul className="space-y-2 text-[14px] text-[var(--muted)]">
-                  <li>• Vérifier les pièces reçues et les échéances du jour</li>
-                  <li>• Préparer ou suivre les rappels clients selon les consignes</li>
-                  <li>• Traiter les demandes urgentes confiées par le responsable</li>
+                <ul className="space-y-2.5 text-[14px] text-[var(--muted)]">
+                  {[
+                    { id: 'm1', label: 'Vérifier les pièces reçues et les échéances du jour' },
+                    { id: 'm2', label: 'Préparer ou suivre les rappels clients selon les consignes' },
+                    { id: 'm3', label: 'Traiter les demandes urgentes confiées par le responsable' },
+                  ].map((task) => {
+                    const checked = completedTasks.includes(task.id);
+                    return (
+                      <li key={task.id}>
+                        <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setCompletedTasks((prev) =>
+                                prev.includes(task.id) ? prev.filter((id) => id !== task.id) : [...prev, task.id]
+                              )
+                            }
+                            className="mt-1 w-4 h-4 accent-[var(--accent)] cursor-pointer shrink-0"
+                          />
+                          <span className={checked ? 'line-through text-[var(--subtle)]' : 'text-[var(--muted)]'}>
+                            {task.label}
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
               <div className="space-y-3">
                 <h4 className="text-[15px] font-medium text-[var(--ink)]">
                   Suivi de l’après-midi
                 </h4>
-                <ul className="space-y-2 text-[14px] text-[var(--muted)]">
-                  <li>• Mettre à jour les classeurs Excel et dossiers Word</li>
-                  <li>• Faire relire les saisies comptables en cas de doute</li>
-                  <li>• Préparer les comptes rendus courts pour le lendemain</li>
+                <ul className="space-y-2.5 text-[14px] text-[var(--muted)]">
+                  {[
+                    { id: 'a1', label: 'Mettre à jour les classeurs Excel et dossiers Word' },
+                    { id: 'a2', label: 'Faire relire les saisies comptables en cas de doute' },
+                    { id: 'a3', label: 'Préparer les comptes rendus courts pour le lendemain' },
+                  ].map((task) => {
+                    const checked = completedTasks.includes(task.id);
+                    return (
+                      <li key={task.id}>
+                        <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setCompletedTasks((prev) =>
+                                prev.includes(task.id) ? prev.filter((id) => id !== task.id) : [...prev, task.id]
+                              )
+                            }
+                            className="mt-1 w-4 h-4 accent-[var(--accent)] cursor-pointer shrink-0"
+                          />
+                          <span className={checked ? 'line-through text-[var(--subtle)]' : 'text-[var(--muted)]'}>
+                            {task.label}
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             </div>
@@ -661,7 +799,7 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
       {/* SECTION 5 : PARCOURS (Frise verticale fine avec points, élément actuel mis en avant, ordre chronologique inversé) */}
       <section id="parcours" className="scroll-mt-24 pt-16 border-t border-[var(--hairline)]">
         <Reveal>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
             <div className="space-y-2">
               <div className="text-[13px] font-medium text-[var(--accent)]">
                 Parcours chronologique
@@ -671,7 +809,7 @@ export function ProfileStageTab({ onOpenContact }: ProfileStageTabProps) {
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6 border-b border-[var(--hairline)]" role="tablist" aria-label="Filtrer le parcours">
+            <div className="flex items-center gap-4 sm:gap-5 border-b border-[var(--hairline)] shrink-0 overflow-x-auto max-w-full sm:flex-nowrap" role="tablist" aria-label="Filtrer le parcours">
               {[
                 { id: 'all', label: 'Tout' },
                 { id: 'education', label: 'Formation' },

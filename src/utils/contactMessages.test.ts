@@ -73,6 +73,19 @@ test('buildContactMessage generates digital-specific project and service message
   assert.match(serviceMsg.body, /Besoin : Tableau Excel ou présentation Canva \/ PowerPoint/);
   assert.match(serviceMsg.body, /Délai souhaité : Cette semaine/);
   assert.match(serviceMsg.body, /Précisions : Tableau mensuel de suivi\./);
+
+  const openQuickFormMsg = buildContactMessage({
+    origin: 'digital',
+    senderName: 'Jean B.',
+    senderContact: '+242 06 123 45 67',
+    service: 'Mise en page rapport financier',
+    message: 'Besoin rapide pour demain.',
+  });
+  assert.equal(
+    openQuickFormMsg.subject,
+    '[Digital Web] Mise en page rapport financier — Jean B.'
+  );
+  assert.equal(/Délai souhaité/.test(openQuickFormMsg.body), false);
 });
 
 test('buildQuickContactLinks builds context-aware links without user input', () => {

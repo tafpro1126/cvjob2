@@ -106,7 +106,7 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
                 </a>.
               </p>
               <p>
-                Directeur de la publication &amp; contact dossier : <span className="text-[var(--ink)]">{PERSONAL_INFO.publicationDirector}</span> —{' '}
+                Directeur de la publication &amp; contact dossier : <span className="text-[var(--ink)]">{PERSONAL_INFO.legalEditorName}</span> —{' '}
                 <a href={`mailto:${PERSONAL_INFO.email}`} className="text-[var(--accent)] underline">
                   {PERSONAL_INFO.email}
                 </a>.
@@ -130,7 +130,7 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
             <section className="space-y-1">
               <h3 className="text-[15px] font-medium text-[var(--ink)]">4. Durée de conservation et destinataires</h3>
               <p>
-                Les échanges reçus sont conservés le temps du suivi de candidature ou du besoin échangé, et au maximum 24 mois après le dernier contact. {PERSONAL_INFO.publicationDirector} en est l’unique destinataire ; aucune donnée n’est cédée à des tiers.
+                Les échanges reçus sont conservés le temps du suivi de candidature ou du besoin échangé, et au maximum 24 mois après le dernier contact. {PERSONAL_INFO.legalEditorName} en est l’unique destinataire ; aucune donnée n’est cédée à des tiers.
               </p>
             </section>
 
@@ -158,21 +158,21 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
             <section className="space-y-1">
               <h3 className="text-[15px] font-medium text-[var(--ink)]">1. Objet du site</h3>
               <p>
-                Ce site présente le parcours de Marion Moun en vue d’un stage de 3 à 6 mois en commerce, comptabilité, recouvrement ou management à Brazzaville, ainsi que ses apprentissages et petits projets numériques.
+                Ce site présente le parcours de {PERSONAL_INFO.legalEditorName} en vue d’un stage de 3 à 6 mois en commerce, comptabilité, recouvrement ou management à Brazzaville, ainsi que ses apprentissages et petits projets numériques.
               </p>
             </section>
 
             <section className="space-y-1">
               <h3 className="text-[15px] font-medium text-[var(--ink)]">2. Propriété intellectuelle</h3>
               <p>
-                Les textes, maquettes et présentations publiés sur ce site appartiennent à Marion Moun, sauf mention contraire.
+                Les textes, maquettes et présentations publiés sur ce site appartiennent à {PERSONAL_INFO.legalEditorName}, sauf mention contraire.
               </p>
             </section>
 
             <section className="space-y-1">
               <h3 className="text-[15px] font-medium text-[var(--ink)]">3. Exemples illustratifs</h3>
               <p>
-                Les tableaux interactifs (balance âgée, suivi de trésorerie, prospection) reposent exclusivement sur des données fictives à but démonstratif.
+                Les tableaux interactifs (balance âgée, suivi comptable et de trésorerie, prospection) reposent exclusivement sur des données fictives à but démonstratif.
               </p>
             </section>
 
@@ -186,7 +186,7 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
             <section className="space-y-1">
               <h3 className="text-[15px] font-medium text-[var(--ink)]">5. Loi applicable</h3>
               <p>
-                Les présentes conditions sont soumises au droit applicable en République du Congo [À VÉRIFIER : Congo-Brazzaville].
+                Les présentes conditions sont soumises au droit applicable en République du Congo (Brazzaville).
               </p>
             </section>
           </div>
@@ -256,9 +256,9 @@ export function LegalModal({ activeDoc, onClose, onOpenCookiePrefs }: LegalModal
             </section>
 
             <section className="space-y-1">
-              <h3 className="text-[15px] font-medium text-[var(--ink)]">Directeur de la publication</h3>
+              <h3 className="text-[15px] font-medium text-[var(--ink)]">Directeur de la publication &amp; identité</h3>
               <p>
-                <span className="text-[var(--ink)] font-medium">{PERSONAL_INFO.publicationDirector}</span> — Titulaire d’une Licence Professionnelle en Administration des Entreprises (LPAE, ESGAE).
+                <span className="text-[var(--ink)] font-medium">{PERSONAL_INFO.legalEditorName}</span> — Nom de travail utilisé sur ce site (il s’agit de la même personne que <span className="text-[var(--ink)] font-medium">{PERSONAL_INFO.publicationDirector}</span>, titulaire d’une Licence Professionnelle en Administration des Entreprises, LPAE, ESGAE).
               </p>
               <p>
                 Localisation : {PERSONAL_INFO.location}<br />

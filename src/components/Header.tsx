@@ -207,7 +207,7 @@ export function Header({ activeNav, onNavigate, onOpenContact, isDark, onToggleT
                   className="w-full text-left px-3 py-2.5 rounded-[6px] hover:bg-[var(--surface)] transition-colors cursor-pointer block"
                 >
                   <div className="text-[14px] font-medium text-[var(--ink)]">Exemples fictifs</div>
-                  <div className="text-[12px] text-[var(--muted)]">Balance âgée, relance, trésorerie</div>
+                  <div className="text-[12px] text-[var(--muted)]">Recouvrement, commerce, comptabilité, management</div>
                 </button>
                 <button
                   type="button"

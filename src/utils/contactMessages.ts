@@ -65,16 +65,19 @@ export function buildContactMessage(input: ContactMessageInput): BuiltContactMes
   if (origin === 'digital') {
     if (service) {
       subject = `[${originLabel}] ${service} — ${name || 'Nouvelle demande'}`;
-      body = [
+      const lines = [
         'Bonjour Marion,',
         '',
         `Origine : ${originLabel}`,
         `Nom : ${name || 'Non précisé'}`,
         `Contact : ${contact || 'Non précisé'}`,
         `Besoin : ${service}`,
-        `Délai souhaité : ${delay || 'Flexible (selon disponibilité)'}`,
-        `Précisions : ${details || 'À préciser ensemble'}`,
-      ].join('\n');
+      ];
+      if (delay) {
+        lines.push(`Délai souhaité : ${delay}`);
+      }
+      lines.push(`Précisions : ${details || 'À préciser ensemble'}`);
+      body = lines.join('\n');
     } else {
       subject = projectTitle
         ? `[${originLabel}] ${projectTitle} — ${name || 'Nouveau contact'}`

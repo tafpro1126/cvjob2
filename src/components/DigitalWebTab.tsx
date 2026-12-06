@@ -2,10 +2,9 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ProjectCase } from '../types.ts';
 import {
   DIGITAL_PROJECTS_DATA,
-  SERVICES_DATA,
   PERSONAL_INFO,
 } from '../data/portfolioData.ts';
-import { Check, ChevronDown, ChevronRight, ExternalLink, Send, X } from 'lucide-react';
+import { ChevronRight, ExternalLink, X } from 'lucide-react';
 import { Reveal } from './MotionPrimitives.tsx';
 import { buildContactMessage } from '../utils/contactMessages.ts';
 
@@ -13,94 +12,6 @@ const MenuAfricaWorkflowModal = lazy(() => import('./MenuAfricaWorkflowModal.tsx
 const FacebookAdsProjectModal = lazy(() => import('./FacebookAdsProjectModal.tsx'));
 
 type ProjectFilter = 'all' | 'automation' | 'ads' | 'web';
-
-interface CustomSelectOption {
-  value: string;
-  label: string;
-}
-
-interface CustomSelectProps {
-  id: string;
-  label: string;
-  value: string;
-  options: CustomSelectOption[];
-  onChange: (val: string) => void;
-}
-
-function CustomSelect({ id, label, value, options, onChange }: CustomSelectProps) {
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const onDocClick = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', onDocClick);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDocClick);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, []);
-
-  const currentLabel = options.find((o) => o.value === value)?.label || value;
-
-  return (
-    <div ref={containerRef} className="relative">
-      <label id={`${id}-label`} htmlFor={id} className="block text-[13px] font-medium text-[var(--ink)] mb-1.5">
-        {label}
-      </label>
-      <button
-        id={id}
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-labelledby={`${id}-label ${id}`}
-        onClick={() => setOpen((prev) => !prev)}
-        className="w-full h-[44px] px-3.5 rounded-[6px] bg-[var(--surface-elevated)] border border-[var(--hairline)] text-[14px] text-[var(--ink)] flex items-center justify-between gap-2 text-left cursor-pointer hover:border-[var(--muted)] transition-colors"
-      >
-        <span className="truncate">{currentLabel}</span>
-        <ChevronDown className={`w-4 h-4 text-[var(--subtle)] shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
-      </button>
-
-      {open && (
-        <ul
-          role="listbox"
-          aria-labelledby={`${id}-label`}
-          className="dropdown-panel absolute left-0 right-0 top-full mt-1.5 z-30 py-1 max-h-60 overflow-y-auto"
-        >
-          {options.map((opt) => {
-            const selected = opt.value === value;
-            return (
-              <li key={opt.value} role="option" aria-selected={selected}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChange(opt.value);
-                    setOpen(false);
-                  }}
-                  className={`w-full px-3.5 py-2.5 text-left text-[14px] flex items-center justify-between gap-2 cursor-pointer transition-colors ${
-                    selected
-                      ? 'bg-[var(--accent-subtle)] text-[var(--accent)] font-medium'
-                      : 'text-[var(--ink)] hover:bg-[var(--surface)]'
-                  }`}
-                >
-                  <span>{opt.label}</span>
-                  {selected && <Check className="w-4 h-4 shrink-0" />}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
 
 interface DigitalWebTabProps {
   onOpenContact: (projectTitle?: string) => void;
@@ -125,12 +36,10 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
 
   const [quoteName, setQuoteName] = useState<string>('');
   const [quoteContact, setQuoteContact] = useState<string>('');
-  const [quoteService, setQuoteService] = useState<string>(SERVICES_DATA[0].title);
-  const [quoteDelay, setQuoteDelay] = useState<string>('Flexible (selon disponibilité)');
+  const [quoteService, setQuoteService] = useState<string>('');
   const [quoteDetails, setQuoteDetails] = useState<string>('');
   const [quoteError, setQuoteError] = useState<string>('');
   const [quoteSuccess, setQuoteSuccess] = useState<string>('');
-  const [isSubmittingQuote, setIsSubmittingQuote] = useState<boolean>(false);
 
   const modalRef = useRef<HTMLDivElement | null>(null);
 
@@ -182,24 +91,11 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
     };
   }, [selectedProject]);
 
-  // Custom selectors strictly without "Stage en entreprise"
-  const serviceOptions: CustomSelectOption[] = SERVICES_DATA.map((s) => ({
-    value: s.title,
-    label: s.title,
-  }));
-
-  const delayOptions: CustomSelectOption[] = [
-    { value: 'Cette semaine', label: 'Cette semaine' },
-    { value: 'Sous 2 semaines', label: 'Sous 2 semaines' },
-    { value: 'Flexible (selon disponibilité)', label: 'Flexible (selon disponibilité)' },
-  ];
-
   const builtQuote = buildContactMessage({
     origin: 'digital',
     senderName: quoteName,
     senderContact: quoteContact,
     service: quoteService,
-    delay: quoteDelay,
     message: quoteDetails,
   });
 
@@ -209,12 +105,16 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
   ) => {
     if (!quoteName.trim() || !quoteContact.trim()) {
       e.preventDefault();
-      setQuoteError('Merci d’indiquer votre nom et un moyen de vous répondre (téléphone ou e-mail).');
+      setQuoteError('Merci d’indiquer votre nom et un moyen de vous répondre (téléphone, WhatsApp ou e-mail).');
       setQuoteSuccess('');
       return;
     }
     setQuoteError('');
-    setQuoteSuccess('Votre message Digital Web a été préparé et enregistré.');
+    setQuoteSuccess(
+      channel === 'whatsapp'
+        ? 'Votre message est prêt à être envoyé sur WhatsApp.'
+        : 'Votre message est prêt dans votre messagerie e-mail.'
+    );
     fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -226,49 +126,11 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
         senderName: quoteName,
         senderContact: quoteContact,
         service: quoteService,
-        delay: quoteDelay,
         message: quoteDetails,
       }),
     }).catch(() => {
       // Laisse l’utilisateur continuer vers WhatsApp ou sa messagerie
     });
-  };
-
-  const handleQuoteDirectSubmit = async () => {
-    if (!quoteName.trim() || !quoteContact.trim()) {
-      setQuoteError('Merci d’indiquer votre nom et un moyen de vous répondre (téléphone ou e-mail).');
-      setQuoteSuccess('');
-      return;
-    }
-    setIsSubmittingQuote(true);
-    setQuoteError('');
-    setQuoteSuccess('');
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          origin: 'digital',
-          channel: 'direct',
-          requireContact: true,
-          senderName: quoteName,
-          senderContact: quoteContact,
-          service: quoteService,
-          delay: quoteDelay,
-          message: quoteDetails,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setQuoteError(data?.error || 'Impossible d’enregistrer votre demande pour le moment.');
-        return;
-      }
-      setQuoteSuccess(`Votre demande Digital Web a bien été transmise (réf. ${data.id}).`);
-    } catch {
-      setQuoteError('Connexion au serveur indisponible. Utilisez WhatsApp ou e-mail ci-dessous.');
-    } finally {
-      setIsSubmittingQuote(false);
-    }
   };
 
   return (
@@ -628,21 +490,19 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
                 />
               </div>
 
-              <CustomSelect
-                id="quote-service-select"
-                label="Sujet"
-                value={quoteService}
-                options={serviceOptions}
-                onChange={setQuoteService}
-              />
-
-              <CustomSelect
-                id="quote-delay-select"
-                label="Délai souhaité"
-                value={quoteDelay}
-                options={delayOptions}
-                onChange={setQuoteDelay}
-              />
+              <div className="md:col-span-2">
+                <label htmlFor="quote-subject" className="block text-[13px] font-medium text-[var(--ink)] mb-1.5">
+                  Sujet
+                </label>
+                <input
+                  id="quote-subject"
+                  type="text"
+                  value={quoteService}
+                  onChange={(e) => setQuoteService(e.target.value)}
+                  placeholder="Indiquez librement le sujet de votre besoin"
+                  className="w-full h-[44px] px-3.5 rounded-[6px] bg-[var(--surface-elevated)] border border-[var(--hairline)] text-[14px] text-[var(--ink)] placeholder:text-[var(--subtle)]"
+                />
+              </div>
 
               <div className="md:col-span-2">
                 <label htmlFor="quote-details" className="block text-[13px] font-medium text-[var(--ink)] mb-1.5">
@@ -672,15 +532,6 @@ export function DigitalWebTab({ onOpenContact }: DigitalWebTabProps) {
             )}
 
             <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={handleQuoteDirectSubmit}
-                disabled={isSubmittingQuote}
-                className="btn-secondary w-full sm:w-auto gap-1.5"
-              >
-                <Send className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{isSubmittingQuote ? 'Envoi...' : 'Enregistrer la demande'}</span>
-              </button>
               <a
                 href={builtQuote.mailtoUrl}
                 onClick={(e) => handleQuoteChannelClick(e, 'email')}
